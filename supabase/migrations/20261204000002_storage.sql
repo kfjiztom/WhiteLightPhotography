@@ -7,6 +7,7 @@ insert into storage.buckets (id, name, public) values
   ('print-files',   'print-files',   false),  -- per-order signed and watermarked files for the studio
   ('labels',        'labels',        false),  -- shipping label PDFs
   ('certificates',  'certificates',  false),  -- certificates of authenticity
+  ('licences',      'licences',      false),  -- signed purchase licence documents
   ('issue-uploads', 'issue-uploads', false)   -- damage photos sent by customers
 on conflict (id) do nothing;
 

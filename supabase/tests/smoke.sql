@@ -19,6 +19,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 grant usage on schema public to anon, authenticated;
 
 \i supabase/migrations/20261204000001_core.sql
+\i supabase/migrations/20261204000003_licences.sql
 
 -- ------------------------------------------------------------------ seed
 insert into auth.users values
@@ -77,6 +78,10 @@ insert into order_items (id, order_id, photograph_id, artist_id, size_id, materi
   ('00000000-0000-0000-0000-000000000302','00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-0000000000d1','00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000e2',
      (select id from edition_prints where edition_id='00000000-0000-0000-0000-0000000000f1' and number=1),48000,'Published One (signed)'),
   ('00000000-0000-0000-0000-000000000303','00000000-0000-0000-0000-000000000202','00000000-0000-0000-0000-0000000000d1','00000000-0000-0000-0000-0000000000c1','00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000e2',null,24000,'Published One');
+do $$ begin
+  assert (select count(*) from licence_templates where status = 'active') = 0, 'draft wording must not be active by default';
+end $$;
+update licence_templates set status = 'active';
 update orders set status = 'paid' where id = '00000000-0000-0000-0000-000000000201';
 
 do $$
@@ -92,6 +97,47 @@ begin
   raise notice 'PASS 2 payment creates jobs, files, edition sale and email';
 end $$;
 
+-- ------------------------------------------------------------------ 2b. purchase licences
+do $$
+declare g licence_grants; failed boolean;
+begin
+  assert (select count(*) from licence_grants where order_id='00000000-0000-0000-0000-000000000201') = 2, 'one licence per item expected';
+  select * into g from licence_grants where order_item_id = '00000000-0000-0000-0000-000000000302';
+  assert g.status = 'pending', 'licence starts pending until its document is signed';
+  assert g.title like 'Signed Limited Edition%', 'signed item should use the signed edition wording';
+  assert g.body like '%Edition number 1 of 3%', 'edition number not written into the licence';
+  assert g.body like '%Customer One%' and g.body like '%Published One%' and g.body like '%16 x 24 in%', 'buyer and artwork not written into the licence';
+  assert g.body not like '%{{%', 'unfilled placeholder left in the licence';
+  assert (select title from licence_grants where order_item_id = '00000000-0000-0000-0000-000000000301') = 'Print Purchase and Use Licence', 'open print should use the open print wording';
+
+  failed := false;
+  begin update licence_grants set status = 'issued' where id = g.id; exception when others then failed := true; end;
+  assert failed, 'a licence cannot be issued without its signed document';
+  failed := false;
+  begin update licence_grants set body = 'you may do anything' where id = g.id; exception when others then failed := true; end;
+  assert failed, 'licence wording must be frozen';
+
+  update licence_grants set status = 'issued', document_bucket = 'licences', document_path = g.id || '.pdf',
+         document_sha256 = 'abc123', signed_by = 'White Light Photo Works' where id = g.id;
+  update licence_grants set locked_at = now() where id = g.id;   -- harmless repeat touch
+  assert (select count(*) from email_log where template = 'licence_issued') = 1, 'licence email not queued exactly once';
+  assert (select issued_at is not null from licence_grants where id = g.id), 'issue time not recorded';
+
+  failed := false;
+  begin update licence_grants set document_path = 'other.pdf' where id = g.id; exception when others then failed := true; end;
+  assert failed, 'an issued document cannot be swapped';
+  failed := false;
+  begin delete from licence_grants where id = g.id; exception when others then failed := true; end;
+  assert failed, 'licences cannot be deleted';
+  failed := false;
+  begin update licence_templates set body = 'new words' where key = 'open_print'; exception when others then failed := true; end;
+  assert failed, 'a template in use cannot be edited';
+  failed := false;
+  begin update licence_grants set status = 'revoked' where id = g.id; exception when others then failed := true; end;
+  assert failed, 'revoking needs a reason';
+  raise notice 'PASS 2b each item gets a frozen, signed licence and the buyer is emailed once';
+end $$;
+
 -- ------------------------------------------------------------------ 3. studio login
 begin;
 set local role authenticated;
@@ -104,6 +150,7 @@ begin
   assert (select count(*) from orders) = 0, 'studio must not see orders';
   assert (select count(*) from addresses) = 0, 'studio must not see addresses';
   assert (select count(*) from image_jobs) = 0, 'studio must not see the image queue';
+  assert (select count(*) from licence_grants) = 0, 'studio must not see licences';
   select id into j1 from print_jobs where signing_route = 'none';
   select id into j2 from print_jobs where signing_route <> 'none';
 
@@ -200,6 +247,9 @@ begin
   assert (select count(*) from customers) = 1, 'customer sees only own record';
   assert (select count(*) from edition_prints) = 1, 'collector sees the edition print they own';
   assert (select count(*) from print_jobs) = 0, 'customer does not see studio jobs';
+  assert (select count(*) from licence_grants) = 2, 'customer sees own licences in their account';
+  begin update licence_grants set body = 'x'; exception when others then null; end;
+  assert (select count(*) from licence_grants where body = 'x') = 0, 'customer cannot change a licence';
   insert into issues (order_id, customer_id, kind, description)
   values ('00000000-0000-0000-0000-000000000201','00000000-0000-0000-0000-000000000101','damaged','Corner crushed in transit');
   failed := false;
@@ -232,6 +282,8 @@ begin
   assert (select count(*) from edition_prints) = 0, 'visitors do not see who owns what';
   assert (select sold = 1 and available = 2 from edition_availability), 'public edition counts wrong';
   assert (select count(*) from settings) = 0, 'visitors see no settings';
+  assert (select count(*) from licence_templates) = 2, 'visitors can read the terms on offer before buying';
+  assert (select count(*) from licence_grants) = 0, 'visitors see no licences';
   raise notice 'PASS 7 anonymous visitor sees the published catalog and nothing private';
 end $$;
 commit;

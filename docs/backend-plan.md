@@ -11,6 +11,9 @@ The first piece, the database, is in `supabase/migrations/` and is tested.
 | Image protection | Two layers on every file: a signed provenance record, and an invisible watermark in the pixels |
 | Shipping labels | The system buys the label when the studio marks a print packed. Tracking flows back automatically |
 | Signed originals | Route is a setting, not code. It can be switched between three routes at any time |
+| Purchase licence | Every item bought gets a signed written licence, emailed and kept in the buyer's account |
+| Printing workflow | On hold until after the meeting with the client and the print studio |
+| Protection scope | Block the common routes and establish copyright. Do not try to close every hole |
 | CRM | Customer records, collector tracking, automatic emails, issues and returns |
 
 ## What is reused and what is custom
@@ -39,6 +42,11 @@ Reuse the parts that are solved problems. Build only what is specific to this bu
 The studio does not need the buyer's address, because the system prints it on the label.
 
 ## How an order moves
+
+The studio steps below are a working model, not a final design. The real printing
+workflow will be settled after meeting the client and seeing how their print studio
+operates. The schema is built so those steps can be changed without touching orders,
+customers, licences or payments.
 
 ```mermaid
 flowchart LR
@@ -71,17 +79,56 @@ Signed originals can follow one of three routes, chosen in settings:
 4. When an order is paid, the worker makes a print file for that one order. Its invisible watermark carries a code that maps to the order. If that file ever leaks, the code identifies which order it was made for.
 5. The studio downloads the print file through a link that expires.
 
-Limits to be honest about:
+## What the protection covers
 
-- A provenance record can be stripped by re-saving a file. That is why the watermark is the second layer.
-- An invisible watermark survives resizing, cropping and screenshots well. Survival through printing and re-scanning is weaker and depends on the method. It should be tested on real prints before it is relied on.
+The aim is to block the common ways an image gets copied and to make ownership provable.
+It is not to make copying impossible, which no website can do.
+
+| Common route | What blocks it |
+| --- | --- |
+| Right-click, drag or long-press to save | Switched off on the site |
+| Downloading the image file from the page | Only a reduced-size preview is ever sent to a browser |
+| Printing a saved or screenshotted copy | Preview resolution is too low to print at a real size |
+| Passing off a copy as their own | Faint copyright mark on previews, plus the signed authorship record |
+| Getting at the full-resolution file | Kept in private storage. Handed out only as links that expire |
+| A print file leaking from production | Each order's file carries a hidden code tied to that order |
+| Disputing what a buyer may do with a print | A signed written licence for every purchase |
+
+Out of scope by decision: what someone does with a physical print after it is delivered,
+such as photographing or scanning it. The licence forbids it, and that is the remedy.
+
+Two practical notes:
+
 - A signing certificate from a recognised authority costs money each year. A self-issued one works, but verification tools will show the signer as unverified.
 - Signing and watermarking large files is too heavy for Supabase's built-in functions. It needs a small separate worker service. The database already has the job queue it will read from.
+
+## Purchase licences
+
+Every item bought comes with a written document saying what was purchased and how the image may be used.
+
+1. The wording lives in versioned templates. There are two: one for open prints, one for signed limited editions.
+2. Anyone can read the current terms before buying. The buyer agrees to them at checkout, and that agreement is recorded with its time.
+3. When payment is confirmed, the wording is filled in with the buyer, artwork, size, material and edition number, and frozen. One licence per item.
+4. A document worker turns it into a signed PDF and stores a fingerprint of the file.
+5. The buyer is emailed the document, once, and can open it at any time from their account.
+
+Safeguards built into the database:
+
+- The wording of a licence cannot be changed after purchase, by anyone, including the owner.
+- An issued document cannot be swapped for another.
+- A licence cannot be deleted. It can only be revoked, and a reason is required.
+- A template that has been used cannot be edited. A change means a new version, so every past buyer can always be shown the exact terms they bought under.
+- A missing template never blocks a sale. It is logged so the licence can be issued afterwards.
+
+**The wording in the repository is a draft and is switched off.** I am not a lawyer, and this text
+must be reviewed and finalised by one before it is used. Nothing is issued until the owner
+marks a reviewed version as active. Governing law is left blank for counsel to fill in.
 
 ## What is built
 
 - `supabase/migrations/20261204000001_core.sql`: 34 tables covering catalog, prices, editions, customers, orders, studio jobs, shipments, tracking, issues, email log and image provenance. Includes the access rules for all four roles and the automation that runs when an order is paid or a parcel is scanned.
-- `supabase/migrations/20261204000002_storage.sql`: the six file buckets and their access rules.
+- `supabase/migrations/20261204000002_storage.sql`: the seven file buckets and their access rules.
+- `supabase/migrations/20261204000003_licences.sql`: licence templates, the buyer's agreement record, the licence issued for each item, and the draft wording.
 - `supabase/tests/smoke.sql`: a test that runs the schema as each role.
 
 ### Tested
@@ -91,11 +138,12 @@ The smoke test passes against Postgres 16. It checks that:
 1. Prices are worked out on the server, including frames, materials, signed editions and price rises as an edition sells.
 2. Two buyers at once cannot get the same edition number.
 3. A paid order creates the studio jobs, the print file jobs, the edition sale and the confirmation email.
-4. A studio login sees only its jobs, cannot see customers, cannot skip a step, and cannot sign for the artist.
-5. An artist can sign and pack their own signed original.
-6. Carrier updates move the job, the order status and the emails, and a repeated update does not send a second email.
-7. A customer sees only their own orders and cannot award themselves a refund.
-8. An anonymous visitor sees only published work and public edition counts.
+4. Each item gets a licence with the buyer, artwork and edition number written in. The wording is frozen, the document cannot be swapped or deleted, and the buyer is emailed exactly once.
+5. A studio login sees only its jobs, cannot see customers, cannot skip a step, and cannot sign for the artist.
+6. An artist can sign and pack their own signed original.
+7. Carrier updates move the job, the order status and the emails, and a repeated update does not send a second email.
+8. A customer sees only their own orders and licences, and cannot award themselves a refund or alter a licence.
+9. An anonymous visitor sees only published work, public edition counts and the licence terms on offer.
 
 ### Not tested
 
@@ -105,13 +153,18 @@ The smoke test passes against Postgres 16. It checks that:
 ## Not built yet, in suggested order
 
 1. Create the Supabase project and apply the migrations.
-2. Stripe checkout function and payment webhook.
-3. Studio portal screens: queue, job detail, print file download, label print.
-4. Shipping function: buy label on "packed", receive tracking updates. Needs box sizes and weights per print size.
-5. Image worker: previews, signing, watermarking, per-order print files.
-6. Email sender that works through the queued emails.
-7. Owner screens: orders, customers, collectors, issues, prices.
+2. Stripe checkout function and payment webhook, including recording the buyer's agreement to the licence.
+3. Licence document worker: render the signed PDF, store it, mark the licence issued.
+4. Email sender that works through the queued emails.
+5. Buyer account pages: orders, tracking, licences, certificates.
+6. Owner screens: orders, customers, collectors, issues, prices, licence templates.
+7. Image worker: previews, signing, watermarking, per-order print files.
 8. Certificates of authenticity as PDFs.
+
+On hold until the printing workflow is agreed with the client and the studio:
+
+- Studio portal screens.
+- Label buying and tracking, which also needs box sizes and weights.
 
 ## Assumptions to confirm
 
@@ -125,8 +178,8 @@ These were chosen so work could start. Each can be changed later.
 
 ## Open questions
 
-- Will Promethean Printing work from a web portal, and who there needs a login?
-- Shippo or EasyPost, and whose carrier account pays for postage?
-- Box sizes and packed weights for each print size and frame, needed to buy labels.
-- Which countries at launch? "All countries" needs customs forms and duties handling.
+- Who is the lawyer reviewing the licence wording, and which state's law governs it?
+- Who signs the licence for the seller, and should a drawn signature appear on the PDF?
+- Should a resold print's licence be transferable in the buyer's account, or only on paper?
 - Is a paid signing certificate worth it, or is a self-issued one enough to begin?
+- For after the studio meeting: portal or email workflow, who buys postage, box sizes, and which countries.
