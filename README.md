@@ -28,3 +28,17 @@ Every push to `main` redeploys the site.
 Titles, places, edition counts and prices on the page are examples. Checkout is not connected.
 
 The page asks search engines not to index it (`noindex` in `index.html`). Remove that line when the real site launches.
+
+## Backend (in progress)
+
+The store backend is being built on Supabase. See [docs/backend-plan.md](docs/backend-plan.md) for the plan and what is built.
+
+- `supabase/migrations/` holds the database schema and storage setup.
+- `supabase/tests/smoke.sql` tests the schema as each kind of user. It runs against plain Postgres:
+
+```
+createdb wl_test
+psql -v ON_ERROR_STOP=1 -d wl_test -f supabase/tests/smoke.sql
+```
+
+Nothing is deployed yet, and no keys or secrets belong in this repository.
