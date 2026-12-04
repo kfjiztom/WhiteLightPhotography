@@ -138,21 +138,57 @@ code{font-family:var(--mono);font-size:.82em;background:var(--wall);padding:1px 
   function fail(e){ return h('p', {class: 'msg bad'}, e && e.message ? e.message : 'Something went wrong.'); }
 
   // ---------- signed out ----------
-  function signInView(note){
+  // Two ways in from the same email: tap the link, or type the code. The code works even when
+  // the email is opened on a different device from the one you are signing in on.
+  function signInView(){
     var email = h('input', {type: 'email', id: 'email', placeholder: 'you@example.com', autocomplete: 'email', required: true});
-    var out = h('div', null, note || null);
-    var btn = h('button', {class: 'btn', type: 'submit'}, 'Email me a sign-in link');
+    var out = h('div');
+    var btn = h('button', {class: 'btn', type: 'submit'}, 'Email me a sign-in code');
+    async function send(address){
+      return sb.auth.signInWithOtp({email: address, options: {emailRedirectTo: location.origin + location.pathname}});
+    }
     var form = h('form', {class: 'signin card', onsubmit: async function(e){
       e.preventDefault(); btn.disabled = true; out.replaceChildren();
-      var r = await sb.auth.signInWithOtp({email: email.value.trim(), options: {emailRedirectTo: location.origin + location.pathname}});
+      var address = email.value.trim();
+      var r = await send(address);
       btn.disabled = false;
-      out.replaceChildren(r.error ? fail(r.error) : h('p', {class: 'msg ok'}, 'Check your inbox. Open the link on this device and you will be signed in. There is no password.'));
+      if (r.error) out.replaceChildren(fail(friendly(r.error))); else codeView(address, send);
     }},
       h('div', null, h('span', {class: 'mono'}, 'Portal'), h('h1', {style: 'margin-top:6px'}, 'Sign in')),
-      h('p', {class: 'note'}, 'For the owner, the studio and buyers. Enter your email and we will send you a link.'),
+      h('p', {class: 'note'}, 'For the owner, the studio and buyers. Enter your email and we will send you a sign-in code. There is no password.'),
       h('label', {for: 'email', class: 'mono'}, 'Email address'), email, btn, out);
     who.replaceChildren();
     show(form);
+    email.focus();
+  }
+  function friendly(err){
+    var m = (err && err.message) || '';
+    if (/rate limit|security purposes|too many/i.test(m)) return new Error('Too many sign-in emails were requested. Please wait a few minutes and try again.');
+    if (/expired|invalid/i.test(m)) return new Error('That code is not right or has expired. Check the newest email, or send a new code.');
+    return err;
+  }
+  function codeView(address, send){
+    var code = h('input', {type: 'text', id: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '14', placeholder: '123456', required: true,
+      style: 'font-family:var(--mono);font-size:1.5rem;letter-spacing:.3em;text-align:center'});
+    var out = h('div');
+    var btn = h('button', {class: 'btn', type: 'submit'}, 'Sign in');
+    var again = h('button', {class: 'btn ghost small', type: 'button', onclick: async function(){
+      again.disabled = true; var r = await send(address); again.disabled = false;
+      out.replaceChildren(r.error ? fail(friendly(r.error)) : h('p', {class: 'msg ok'}, 'A new code is on its way. Use the newest email.'));
+    }}, 'Send a new code');
+    var form = h('form', {class: 'signin card', onsubmit: async function(e){
+      e.preventDefault(); btn.disabled = true; out.replaceChildren();
+      var r = await sb.auth.verifyOtp({email: address, token: code.value.replace(/\D/g, ''), type: 'email'});
+      btn.disabled = false;
+      if (r.error) out.replaceChildren(fail(friendly(r.error)));
+    }},
+      h('div', null, h('span', {class: 'mono'}, 'Portal'), h('h1', {style: 'margin-top:6px'}, 'Check your email')),
+      h('p', {class: 'note'}, ['We sent a sign-in code to ', h('b', {style: 'color:var(--paper)'}, address), '. Type it below, or tap the button in the email.']),
+      h('label', {for: 'code', class: 'mono'}, 'Sign-in code'), code, btn,
+      h('div', {class: 'row'}, again, h('button', {class: 'btn ghost small', type: 'button', onclick: function(){ signInView(); }}, 'Use a different email')),
+      h('p', {class: 'note'}, 'Nothing arrived? Check your spam folder. Codes last one hour.'), out);
+    show(form);
+    code.focus();
   }
 
   // ---------- owner ----------
