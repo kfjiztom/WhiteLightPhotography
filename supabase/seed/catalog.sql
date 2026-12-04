@@ -33,3 +33,16 @@ select 'Promethean Printing', 'Omaha', 'NE', true where not exists (select 1 fro
 
 insert into settings (key, value) values ('default_edition_size', '200'), ('signing_position', '"front, or back on request"')
 on conflict (key) do nothing;
+
+-- Placeholder prices so the store can be shown before the real ones are agreed.
+-- The website labels every price as an example while prices_are_placeholders is true,
+-- and checkout stays closed while store_open is false. Edit them in the portal.
+insert into settings (key, value) values
+  ('prices_are_placeholders', 'true'), ('store_open', 'false'),
+  ('default_prices', '{"5 x 7 in":4500,"8 x 10 in":6500,"11 x 14 in":9500,"12 x 18 in":12500,"16 x 20 in":16500,"16 x 24 in":19500,"20 x 30 in":28500,"24 x 36 in":39500,"30 x 40 in":52500}')
+on conflict (key) do nothing;
+
+update materials set price_multiplier = v.m from (values
+  ('lustre', 1), ('glossy', 1), ('fine-art-matte', 1.25), ('canvas', 1.5), ('metal', 1.9)) as v(slug, m)
+where materials.slug = v.slug and materials.price_multiplier = 1;
+-- Frame prices by size are set in the portal under Prices and options.

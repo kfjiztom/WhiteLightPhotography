@@ -331,8 +331,9 @@ a{color:inherit}
     <a href="#exhibition">Exhibition</a>
     <a href="#scale">On your wall</a>
     <a href="#artists">Artists</a>
+    <a class="glow" href="collection/">Shop prints</a>
   </nav>
-  <span class="tag mono">Concept preview</span>
+  <a class="tag mono" href="collection/" style="text-decoration:none">Shop prints</a>
 </header>
 
 <section class="hero" id="top">
@@ -480,12 +481,18 @@ a{color:inherit}
   </div>
 </section>
 
+<section class="sec pad" id="now" hidden>
+  <div class="head" data-rv><span class="mono glow">Available now</span><h2 class="d">Fresh from the darkroom.</h2><p>The newest prints in the collection. Choose a size, a paper and a frame.</p></div>
+  <div id="nowGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:22px"></div>
+  <p style="margin:34px 0 0"><a class="btn" href="collection/">See the whole collection <i aria-hidden="true">&rarr;</i></a></p>
+</section>
+
 <section class="end" id="end">
   <div class="end-media" id="endMedia"><img src="img/cranes.webp" alt="Sandhill cranes crossing a sunset sky over a river" loading="lazy"></div>
   <div class="in pad">
     <span class="cr ai">AI-generated placeholder</span>
     <h2 class="d" data-rv>Take the light home.</h2>
-    <a class="cta" id="cta" href="#exhibition" data-rv style="--d:.12s">Walk the exhibition <i aria-hidden="true">&rarr;</i></a>
+    <a class="cta" id="cta" href="collection/" data-rv style="--d:.12s">Shop the collection <i aria-hidden="true">&rarr;</i></a>
     <div class="foot">
       <p>&copy; White Light Photo Works. All rights reserved.</p>
       <p>Concept preview by Lumenworks LLC. Photographs marked &copy; are original work by Luis Lozada. Images marked AI are computer-generated placeholders. Titles, places, edition counts and prices are examples.</p>
@@ -811,6 +818,26 @@ a{color:inherit}
   $('v-close').addEventListener('click', close);
   addEventListener('keydown', function(e){ if(e.key === 'Escape' && !viewer.hidden) close(); });
   $('v-buy').addEventListener('click', function(){ $('v-note').textContent = 'Checkout is not connected in this preview. On the live site this goes to Stripe.'; });
+})();
+</script>
+<script>
+// Newest published photographs, straight from the portal. Nothing shows until one is published.
+(function(){
+  var U='https://omdncigjrheizlsehqoy.supabase.co', K='sb_publishable_-bQd6ge1l9PvScHjzLOLUA_6tbmu5g5';
+  fetch(U+'/rest/v1/photographs?select=slug,title,is_mature,image_assets(kind,path,width,height),photograph_prices(base_price_cents,active)&status=eq.published&is_mature=is.false&order=published_at.desc&limit=4',{headers:{apikey:K}})
+    .then(function(r){ return r.ok ? r.json() : []; }).then(function(list){
+      var grid=document.getElementById('nowGrid'); if(!list.length||!grid) return;
+      list.forEach(function(p){
+        var a=(p.image_assets||[]).filter(function(x){return x.kind==='preview';})[0]; if(!a) return;
+        var pr=(p.photograph_prices||[]).filter(function(x){return x.active;}).map(function(x){return x.base_price_cents;});
+        var link=document.createElement('a'); link.href='collection/#'+encodeURIComponent(p.slug); link.style.cssText='text-decoration:none;display:grid;gap:10px';
+        var im=document.createElement('img'); im.src=U+'/storage/v1/object/public/previews/'+a.path; im.alt=p.title; im.loading='lazy'; im.width=a.width; im.height=a.height; im.style.cssText='width:100%;height:auto;aspect-ratio:4/3;object-fit:cover';
+        var t=document.createElement('strong'); t.textContent=p.title; t.style.cssText='font-family:var(--display);font-weight:400;font-size:1.2rem;line-height:1.2';
+        var s=document.createElement('span'); s.className='mono'; s.style.color='var(--mist)'; s.textContent=pr.length?'From $'+Math.round(Math.min.apply(null,pr)/100):'';
+        link.append(im,t,s); grid.appendChild(link);
+      });
+      if(grid.children.length) document.getElementById('now').hidden=false;
+    }).catch(function(){});
 })();
 </script>
 </body>

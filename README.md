@@ -59,3 +59,10 @@ sed 's#"npm:pdf-lib@1.17.1"#"pdf-lib"#' <repo>/supabase/functions/api/pdf.ts > f
 cp <repo>/supabase/tests/functions.test.ts tests/
 node --experimental-strip-types tests/functions.test.ts
 ```
+
+## Adding photographs and the store
+
+- **Portal** (`site/portal/`): sign in, open Photographs, add one photograph at a time. The browser resizes it, adds the faint copyright mark and uploads only that web copy. Publishing puts it on the website straight away.
+- **Collection** (`site/collection/`): every published photograph, with a print page where size, paper, frame and edition set the price. It reads from the database, so nothing needs redeploying.
+- Prices are placeholders until "These are our real prices" is ticked under Prices and options. Checkout stays closed while the `store_open` setting is false.
+- On a computer the portal adds search, sorting, bulk publish, CSV export, a grid view and a price preview. On a phone it shows the same records as cards with bottom tabs.

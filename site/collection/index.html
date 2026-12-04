@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="The White Light Photo Works collection. Fine art photographs by Luis Lozada, printed to order.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0e12">
+<title>Collection · White Light Photo Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* The shop side of the showroom. A filterable wall of every published photograph, and one
+   print page per photograph where size, paper, frame and edition set the price. Everything
+   shown here comes from the portal: publish a photograph there and it appears here. */
+:root{color-scheme:dark;--ink:#0b0e12;--wall:#161a20;--wall-hi:#262d37;--paper:#f3f1ec;--mist:#a9b0ba;--rule:#2c333d;--glow:#e7b27a;
+  --display:"Gloock","Iowan Old Style","Palatino Linotype",Georgia,serif;--body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.55}
+[hidden]{display:none!important}
+img{display:block;max-width:100%;-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+.pad{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+.glow{color:var(--glow)}
+.d{font-family:var(--display);font-weight:400;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:break-word;padding-bottom:.08em}
+.bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.mark{font-family:var(--display);font-size:1.1rem;text-decoration:none;white-space:nowrap}
+.bar nav{display:flex;gap:20px;align-items:center;font-size:.9rem}
+.bar nav a{text-decoration:none;opacity:.82}.bar nav a:hover,.bar nav a[aria-current]{opacity:1}
+.bar nav a[aria-current]{color:var(--glow)}
+@media (max-width:560px){.bar nav a.opt{display:none}}
+main{max-width:1500px;margin:0 auto;padding-bottom:90px}
+.intro{display:grid;gap:14px;padding-top:clamp(36px,7vh,80px);padding-bottom:clamp(20px,4vh,40px)}
+.intro h1{font-size:clamp(2.2rem,6vw,4.4rem);max-width:16ch}
+.intro p{margin:0;color:var(--mist);max-width:58ch}
+.notice{border:1px solid var(--rule);border-left:3px solid var(--glow);background:var(--wall);padding:12px 16px;color:var(--mist);font-size:.92rem;max-width:74ch}
+.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:22px}
+.filters::-webkit-scrollbar{display:none}
+.chip{border:1px solid var(--rule);background:none;border-radius:999px;padding:8px 16px;white-space:nowrap;color:var(--mist)}
+.chip[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+/* the wall: columns keep every photograph at its own proportions */
+.wall{columns:3 320px;column-gap:22px}
+.work{display:block;width:100%;break-inside:avoid;margin:0 0 30px;padding:0;border:0;background:none;text-align:left;text-decoration:none}
+.work .frame{position:relative;background:var(--wall);overflow:hidden}
+.work img{width:100%;height:auto;transition:transform .7s cubic-bezier(.16,.8,.2,1)}
+.work:hover img{transform:scale(1.03)}
+.work .cap{display:flex;justify-content:space-between;gap:14px;align-items:baseline;padding-top:12px}
+.work .cap strong{font-family:var(--display);font-weight:400;font-size:1.25rem;line-height:1.2}
+.work .cap span{color:var(--mist);white-space:nowrap;font-size:.92rem}
+.work small{color:var(--mist);display:block;margin-top:2px}
+.veil{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:rgba(11,14,18,.55);backdrop-filter:blur(28px);color:var(--paper);font-size:.9rem}
+.empty{color:var(--mist);padding:60px 0;text-align:center;max-width:46ch;margin:0 auto}
+/* one print */
+.print{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.9fr);gap:clamp(24px,4vw,64px);align-items:start;padding-top:clamp(20px,4vh,44px)}
+.print .hang{position:sticky;top:86px;display:grid;place-items:center;background:var(--wall);padding:clamp(14px,3vw,44px);min-height:min(70vh,640px)}
+.print .hang img{max-height:74vh;width:auto;box-shadow:0 30px 70px rgba(0,0,0,.55)}
+.spec{display:grid;gap:22px;min-width:0}
+.spec h1{font-size:clamp(2rem,4.4vw,3.2rem)}
+.spec .story{color:var(--mist);margin:0}
+.back{display:inline-flex;gap:8px;align-items:center;text-decoration:none;color:var(--mist)}
+.back:hover{color:var(--paper)}
+.group{display:grid;gap:10px;border:0;padding:0;margin:0;min-width:0}
+.group legend{padding:0;margin-bottom:10px;color:var(--mist)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.opt span{display:block;border:1px solid var(--rule);padding:9px 14px;border-radius:8px}
+.opt small{display:block;color:var(--mist);font-size:.8rem}
+.opt input:checked+span{border-color:var(--glow);background:color-mix(in srgb,var(--glow) 12%,transparent)}
+.opt input:focus-visible+span{outline:2px solid var(--glow);outline-offset:2px}
+.total{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;border-top:1px solid var(--rule);padding-top:20px}
+.total b{font-family:var(--display);font-weight:400;font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums}
+.total small{color:var(--mist)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--glow);color:#1a1206;border:0;border-radius:999px;padding:14px 26px;font-weight:600;line-height:1.2;text-decoration:none}
+.btn:disabled{opacity:.55;cursor:default}
+.fine{color:var(--mist);font-size:.86rem;margin:0}
+.fine li{margin-bottom:4px}
+@media (max-width:860px){.print{grid-template-columns:minmax(0,1fr)}.print .hang{position:static;min-height:0}.print .hang img{max-height:62vh}}
+footer{border-top:1px solid var(--rule);color:var(--mist);font-size:.86rem;padding-top:26px;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 34px);display:grid;gap:6px}
+footer p{margin:0;max-width:80ch}
+@media (prefers-reduced-motion:no-preference){.work,.print{animation:in .6s cubic-bezier(.16,.8,.2,1) both}@keyframes in{from{opacity:.001;transform:translateY(14px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="bar pad">
+  <a class="mark" href="../">White Light <span class="glow">Photo Works</span></a>
+  <nav aria-label="Site">
+    <a class="opt" href="../">Showroom</a>
+    <a href="./" aria-current="page">Collection</a>
+    <a href="../portal/">Sign in</a>
+  </nav>
+</header>
+<main class="pad" id="app"><p class="empty">Loading the collection&hellip;</p></main>
+<footer class="pad">
+  <p>&copy; White Light Photo Works. All rights reserved. Every photograph is the copyright of its artist.</p>
+  <p>Images on this site carry a visible mark and may not be copied, downloaded or reproduced. Each print is sold with a written licence that sets out how it may be used.</p>
+</footer>
+<script>
+(function(){
+  // The publishable key is safe in a web page. The database's access rules decide what a visitor can see.
+  var URL_ = 'https://omdncigjrheizlsehqoy.supabase.co', KEY = 'sb_publishable_-bQd6ge1l9PvScHjzLOLUA_6tbmu5g5';
+  var app = document.getElementById('app'), data = null, section = 'all';
+  function h(tag, attrs){
+    var el = document.createElement(tag), kids = [].slice.call(arguments, 2), i;
+    for (var k in (attrs || {})) {
+      if (k === 'class') el.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] === true) el.setAttribute(k, '');
+      else if (attrs[k] !== false && attrs[k] != null) el.setAttribute(k, attrs[k]);
+    }
+    (function add(list){ for (var i = 0; i < list.length; i++) { var c = list[i]; if (c == null || c === false) continue;
+      if (Array.isArray(c)) add(c); else el.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c))); } })(kids);
+    return el;
+  }
+  async function get(path){ var r = await fetch(URL_ + '/rest/v1/' + path, {headers: {apikey: KEY}}); if (!r.ok) throw new Error('load failed'); return r.json(); }
+  async function rpc(name, body){ var r = await fetch(URL_ + '/rest/v1/rpc/' + name, {method: 'POST', headers: {apikey: KEY, 'Content-Type': 'application/json'}, body: JSON.stringify(body || {})}); if (!r.ok) throw new Error('load failed'); return r.json(); }
+  var usd = function(c){ return '$' + Math.round((c || 0) / 100).toLocaleString('en-US'); };
+  var img = function(p){ var a = (p.image_assets || []).filter(function(x){ return x.kind === 'preview'; })[0]; return a ? {src: URL_ + '/storage/v1/object/public/previews/' + a.path, w: a.width, h: a.height} : null; };
+  var from = function(p){ var a = (p.photograph_prices || []).filter(function(x){ return x.active; }).map(function(x){ return x.base_price_cents; }); return a.length ? Math.min.apply(null, a) : null; };
+  var secs = function(p){ return (p.photograph_sections || []).map(function(x){ return x.sections; }).filter(Boolean); };
+  var adult = false; try { adult = sessionStorage.getItem('adult') === '1'; } catch (e) {}
+  function veil(p, redraw){ if (!p.is_mature || adult) return null;
+    return h('button', {class: 'veil', type: 'button', onclick: function(e){ e.preventDefault(); e.stopPropagation(); adult = true; try { sessionStorage.setItem('adult', '1'); } catch (x) {} redraw(); }}, h('span', null, h('b', null, 'Adults only.'), h('br'), 'Tap to confirm you are 18 or over.')); }
+  // Deterrents, not locks: no context menu or dragging on photographs.
+  document.addEventListener('contextmenu', function(e){ if (e.target.tagName === 'IMG') e.preventDefault(); });
+  document.addEventListener('dragstart', function(e){ if (e.target.tagName === 'IMG') e.preventDefault(); });
+
+  function notice(){ return data.config.prices_are_placeholders ? h('p', {class: 'notice'}, 'Example pricing. This store is being prepared, so prices shown are placeholders and orders are not being taken yet.') : null; }
+
+  function wall(){
+    document.title = 'Collection · White Light Photo Works';
+    var used = {}, list = [];
+    data.photos.forEach(function(p){ secs(p).forEach(function(s){ if (!used[s.slug]) { used[s.slug] = 1; list.push(s); } }); });
+    var shown = data.photos.filter(function(p){ return section === 'all' || secs(p).some(function(s){ return s.slug === section; }); });
+    app.replaceChildren(
+      h('div', {class: 'intro'}, h('span', {class: 'mono glow'}, 'The collection'), h('h1', {class: 'd'}, 'Every print, ready for your wall.'),
+        h('p', null, 'Photographs by Luis Lozada, printed to order in archival materials. Choose a size, a paper and a frame. Selected works are also offered as signed, numbered editions.'), notice()),
+      list.length > 1 ? h('div', {class: 'filters', role: 'group', 'aria-label': 'Sections'}, [{slug: 'all', name: 'All'}].concat(list).map(function(s){
+        return h('button', {class: 'chip', type: 'button', 'aria-pressed': String(section === s.slug), onclick: function(){ section = s.slug; wall(); }}, s.name); })) : null,
+      !data.photos.length ? h('p', {class: 'empty'}, 'The collection is being hung. Please come back soon.') :
+      h('div', {class: 'wall'}, shown.map(function(p){
+        var i = img(p), f = from(p), ed = (p.editions || [])[0];
+        return h('a', {class: 'work', href: '#' + p.slug},
+          h('div', {class: 'frame'}, i ? h('img', {src: i.src, width: i.w, height: i.h, alt: p.title, loading: 'lazy'}) : null, veil(p, wall)),
+          h('div', {class: 'cap'}, h('strong', null, p.title), f ? h('span', null, 'from ' + usd(f)) : null),
+          h('small', null, [secs(p).map(function(s){ return s.name; }).join(', '), ed ? 'Signed edition of ' + ed.edition_size : 'Open edition'].filter(Boolean).join(' · ')));
+      })));
+  }
+
+  function print(p){
+    document.title = p.title + ' · White Light Photo Works';
+    var i = img(p), ed = (p.editions || [])[0], avail = ed && data.avail[ed.id];
+    var sizes = data.sizes.filter(function(z){ return (p.photograph_prices || []).some(function(x){ return x.active && x.size_id === z.id; }); });
+    var base = {}; (p.photograph_prices || []).forEach(function(x){ base[x.size_id] = x.base_price_cents; });
+    var pick = {size: sizes[0] && sizes[0].id, material: data.materials[0] && data.materials[0].id, frame: '', signed: ''};
+    var priceEl = h('b', null, ''), framesEl = h('div', {class: 'opts'}), seq = 0;
+    function radio(name, value, label, sub){
+      var inp = h('input', {type: 'radio', name: name, value: value, checked: pick[name] === value, onchange: function(){ pick[name] = value; if (name === 'size') drawFrames(); price(); }});
+      return h('label', {class: 'opt'}, inp, h('span', null, label, sub ? h('small', null, sub) : null));
+    }
+    function framePrice(f){ var fp = (f.frame_prices || []).filter(function(x){ return x.size_id === pick.size; })[0]; return fp ? fp.price_cents : 0; }
+    function drawFrames(){
+      var ok = data.frames.filter(function(f){ return framePrice(f) > 0; });
+      if (pick.frame && !ok.some(function(f){ return f.id === pick.frame; })) pick.frame = '';
+      framesEl.replaceChildren.apply(framesEl, [radio('frame', '', 'No frame', 'Print only')].concat(ok.map(function(f){ return radio('frame', f.id, f.name, '+ ' + usd(framePrice(f))); })));
+    }
+    async function price(){
+      if (!pick.size) return;
+      var m = data.materials.filter(function(x){ return x.id === pick.material; })[0], f = data.frames.filter(function(x){ return x.id === pick.frame; })[0];
+      var local = Math.round(base[pick.size] * Number(m.price_multiplier) * (pick.signed ? Number(ed.signed_multiplier) : 1)) + (f ? framePrice(f) : 0);
+      priceEl.textContent = usd(local);
+      var mine = ++seq;
+      try { var q = await rpc('quote_unit_price', {p_photo: p.id, p_size: pick.size, p_material: pick.material, p_frame: pick.frame || null, p_edition: pick.signed ? ed.id : null}); if (mine === seq && typeof q === 'number') priceEl.textContent = usd(q); } catch (e) {}
+    }
+    drawFrames();
+    var open = data.config.store_open === true;
+    app.replaceChildren(h('div', {class: 'print'},
+      h('div', {class: 'hang'}, h('div', {style: 'position:relative'}, i ? h('img', {src: i.src, width: i.w, height: i.h, alt: p.title}) : null, veil(p, function(){ print(p); }))),
+      h('div', {class: 'spec'},
+        h('a', {class: 'back mono', href: '#'}, '← The collection'),
+        h('div', null, h('span', {class: 'mono glow'}, [p.artists && p.artists.display_name, secs(p).map(function(s){ return s.name; }).join(', ')].filter(Boolean).join(' · ')), h('h1', {class: 'd', style: 'margin-top:10px'}, p.title),
+          p.location || p.taken_on ? h('p', {class: 'fine', style: 'margin-top:8px'}, [p.location, p.taken_on ? new Date(p.taken_on + 'T12:00:00').getFullYear() : null].filter(Boolean).join(', ')) : null),
+        p.story ? h('p', {class: 'story'}, p.story) : null,
+        !sizes.length ? h('p', {class: 'notice'}, 'This photograph is not available as a print at the moment.') : [
+          ed ? h('fieldset', {class: 'group'}, h('legend', {class: 'mono'}, 'Edition'), h('div', {class: 'opts'}, radio('signed', '', 'Open print', 'Unsigned'),
+            avail && avail.available > 0 ? radio('signed', '1', 'Signed and numbered', avail.available + ' of ' + ed.edition_size + ' remaining') : h('span', {class: 'fine'}, 'The signed edition is sold out.'))) : null,
+          h('fieldset', {class: 'group'}, h('legend', {class: 'mono'}, 'Size'), h('div', {class: 'opts'}, sizes.map(function(z){ return radio('size', z.id, z.label, usd(base[z.id])); }))),
+          h('fieldset', {class: 'group'}, h('legend', {class: 'mono'}, 'Paper or material'), h('div', {class: 'opts'}, data.materials.map(function(m){ return radio('material', m.id, m.name); }))),
+          h('fieldset', {class: 'group'}, h('legend', {class: 'mono'}, 'Frame'), framesEl),
+          h('div', {class: 'total'}, h('div', null, priceEl, h('small', {style: 'display:block;margin-top:6px'}, data.config.prices_are_placeholders ? 'Example pricing. Shipping and tax are added at checkout.' : 'Shipping and tax are added at checkout.')),
+            h('button', {class: 'btn', type: 'button', disabled: !open}, open ? 'Add to basket' : 'Ordering opens soon')),
+          notice()],
+        h('ul', {class: 'fine', style: 'padding-left:18px'}, h('li', null, 'Printed to order on archival materials and checked by hand.'), h('li', null, 'Comes with a written licence describing how the image may be used.'),
+          ed ? h('li', null, 'Signed prints are numbered and come with a certificate of authenticity.') : null, h('li', null, 'The copyright mark on this preview does not appear on your print.')))));
+    price();
+    window.scrollTo(0, 0);
+  }
+
+  function route(){
+    if (!data) return;
+    var slug = decodeURIComponent(location.hash.slice(1)), p = slug && data.photos.filter(function(x){ return x.slug === slug; })[0];
+    if (p) print(p); else wall();
+  }
+  window.addEventListener('hashchange', route);
+  Promise.all([
+    get('photographs?select=id,slug,title,story,location,taken_on,is_mature,published_at,artists(display_name),image_assets(kind,path,width,height),photograph_sections(sections(slug,name,sort)),photograph_prices(size_id,base_price_cents,active),editions(id,edition_size,signed_multiplier,status)&status=eq.published&order=published_at.desc'),
+    get('print_sizes?select=id,label,sort&order=sort'), get('materials?select=id,name,price_multiplier&order=price_multiplier'),
+    get('frame_options?select=id,name,frame_prices(size_id,price_cents)&order=name'), rpc('public_config').catch(function(){ return {}; }), rpc('edition_availability').catch(function(){ return []; })
+  ]).then(function(r){
+    var avail = {}; (r[5] || []).forEach(function(a){ avail[a.edition_id] = a; });
+    data = {photos: r[0], sizes: r[1], materials: r[2], frames: r[3], config: r[4] || {}, avail: avail};
+    route();
+  }).catch(function(){ app.replaceChildren(h('p', {class: 'empty'}, 'The collection could not be loaded. Please check your connection and try again.')); });
+})();
+</script>
+</body>
+</html>

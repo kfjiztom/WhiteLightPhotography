@@ -4,83 +4,215 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b0e12">
+<meta name="theme-color" content="#f6f5f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)">
 <title>White Light Portal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
 <style>
-/* One working surface: a top bar, a row of tabs, then tables. Same palette as the showroom. */
-:root{color-scheme:dark;--ink:#0b0e12;--panel:#12161c;--wall:#161a20;--line:#2c333d;--paper:#f3f1ec;--mist:#a9b0ba;--glow:#e7b27a;
-  --ok:#7fc8a0;--warn:#e7b27a;--bad:#e88c84;
-  --display:"Gloock","Iowan Old Style",Georgia,serif;--body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+/* A management app. Desktop: sidebar, dense tables, a detail panel. Phone: bottom tabs and cards. */
+:root{color-scheme:light dark;
+  --bg:#f6f5f2;--surface:#ffffff;--sunk:#efede8;--line:#e1ded6;--text:#1b1d21;--muted:#666b74;
+  --accent:#a85f17;--accent-ink:#ffffff;--ok:#1c7447;--warn:#93570d;--bad:#b3362e;--shadow:0 12px 40px rgba(20,22,26,.16);
+  --body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;--tab:62px}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1116;--surface:#161a21;--sunk:#0a0d11;--line:#2a313b;--text:#eeece7;--muted:#9aa2ad;
+  --accent:#e7b27a;--accent-ink:#1a1206;--ok:#7fc8a0;--warn:#e7b27a;--bad:#ee938b;--shadow:0 12px 40px rgba(0,0,0,.5)}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:14px;line-height:1.45}
 [hidden]{display:none!important}
-a{color:var(--glow)}
-button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right,0px)) 60px max(18px,env(safe-area-inset-left,0px))}
-.mono{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mist)}
-h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
-h1{font-size:clamp(1.8rem,4.6vw,2.8rem)}h2{font-size:1.5rem}h3{font-size:1.15rem}
-p{margin:0}
-.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 16px;border-bottom:1px solid var(--line)}
-.brand{font-family:var(--display);font-size:1.1rem;text-decoration:none;color:var(--paper)}
-.brand span{color:var(--glow)}
-.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--mist);font-size:.9rem;min-width:0}
-.who b{color:var(--paper);font-weight:500;overflow-wrap:anywhere}
-.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
-.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.warn{border-color:var(--warn);color:var(--warn)}.chip.bad{border-color:var(--bad);color:var(--bad)}
-.btn{background:var(--glow);color:#1a1206;border:0;border-radius:999px;padding:10px 20px;font-weight:600;cursor:pointer;line-height:1.2}
+a{color:var(--accent)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.25rem;font-weight:650;letter-spacing:-.01em}
+h2{font-size:1.05rem;font-weight:650}
+h3{font-size:.93rem;font-weight:650}
+small,.muted{color:var(--muted)}
+small{font-size:.82rem}
+.label{font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* shell */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100dvh}
+.side{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:14px;padding:16px 12px;border-right:1px solid var(--line);background:var(--surface);overflow-y:auto}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 8px 8px;text-decoration:none;color:var(--text);font-weight:700;letter-spacing:-.01em}
+.brand i{width:26px;height:26px;border-radius:7px;background:var(--text);color:var(--bg);display:grid;place-items:center;font-style:normal;font-size:.72rem;font-weight:700}
+.brand small{display:block;font-weight:500}
+.nav{display:grid;gap:2px}
+.nav .label{padding:12px 10px 4px}
+.nav button,.side a.link{display:flex;gap:10px;align-items:center;width:100%;padding:8px 10px;border:0;border-radius:8px;background:none;text-align:left;color:var(--muted);font-weight:500;text-decoration:none}
+.nav button:hover,.side a.link:hover{background:var(--sunk);color:var(--text)}
+.nav button[aria-current="page"]{background:var(--sunk);color:var(--text);font-weight:650}
+.nav button[aria-current="page"] svg{color:var(--accent)}
+.badge{margin-left:auto;min-width:20px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:.72rem;font-weight:700;text-align:center;line-height:20px}
+.side .foot{margin-top:auto;display:grid;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+.me{display:grid;gap:2px;padding:0 10px;min-width:0}
+.me b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:58px;padding:10px 28px;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .t{min-width:0}
+.top .t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .acts{display:flex;gap:8px;align-items:center;flex:none}
+.content{padding:22px 28px 64px;max-width:1440px;width:100%;display:grid;gap:18px;align-content:start}
+.tabbar{display:none}
+@media (max-width:959px){
+  .app{display:block}
+  .side{display:none}
+  .top{padding:calc(env(safe-area-inset-top,0px) + 8px) 16px 8px;min-height:52px}
+  .content{padding:14px 16px calc(var(--tab) + env(safe-area-inset-bottom,0px) + 28px);gap:14px}
+  .tabbar{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+  .tabbar button{position:relative;display:grid;justify-items:center;gap:3px;height:var(--tab);align-content:center;border:0;background:none;color:var(--muted);font-size:.7rem;font-weight:600}
+  .tabbar button[aria-current="page"]{color:var(--accent)}
+  .tabbar svg.i{width:22px;height:22px}
+  .tabbar .badge{position:absolute;top:7px;left:calc(50% + 6px);margin:0;min-width:17px;line-height:17px;font-size:.64rem;padding:0 4px}
+  .wide{display:none!important}
+}
+@media (min-width:960px){.narrow{display:none!important}}
+
+/* controls */
+.btn{display:inline-flex;gap:7px;align-items:center;justify-content:center;background:var(--accent);color:var(--accent-ink);border:1px solid var(--accent);border-radius:8px;padding:8px 14px;font-weight:600;line-height:1.2;white-space:nowrap;text-decoration:none}
 .btn:disabled{opacity:.5;cursor:default}
-.btn.ghost{background:none;color:var(--paper);border:1px solid var(--line)}
-.btn.small{padding:6px 14px;font-size:.85rem}
-.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 26px;scrollbar-width:none}
-.tabs::-webkit-scrollbar{display:none}
-.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:14px 14px 12px;cursor:pointer;color:var(--mist);white-space:nowrap}
-.tabs button[aria-selected="true"]{color:var(--paper);border-bottom-color:var(--glow)}
-.stack{display:grid;gap:22px}
-.card{background:var(--panel);border:1px solid var(--line);padding:20px;min-width:0}
-.signin{max-width:440px;margin:9vh auto 0;display:grid;gap:18px}
-.signin input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
-.note{color:var(--mist);font-size:.88rem}
-.msg{padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--glow);background:var(--wall)}
-.msg.bad{border-left-color:var(--bad)}.msg.ok{border-left-color:var(--ok)}
-/* pipeline */
-.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
-.stage{background:var(--panel);padding:16px 16px 18px;display:grid;gap:6px;align-content:start;min-width:0}
-.stage b{font-family:var(--display);font-weight:400;font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
-.stage p{color:var(--mist);font-size:.84rem}
-.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.svc{display:grid;gap:8px;align-content:start}
-.svc p{color:var(--mist);font-size:.88rem}
-/* tables */
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:.92rem}
-th{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);font-weight:400;text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
-td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
-td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
-td small{color:var(--mist);display:block}
-.empty{color:var(--mist);padding:26px 0}
-pre.doc{white-space:pre-wrap;font-family:var(--body);font-size:.9rem;background:var(--ink);border:1px solid var(--line);padding:16px;margin:0;max-height:420px;overflow:auto}
-.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.btn.ghost{background:var(--surface);color:var(--text);border-color:var(--line)}
+.btn.ghost:hover{border-color:var(--muted)}
+.btn.danger{background:none;color:var(--bad);border-color:var(--bad)}
+.btn.small{padding:5px 10px;font-size:.86rem;border-radius:7px}
+.btn.icon{padding:7px;background:none;border-color:transparent;color:var(--muted)}
+input[type=text],input[type=email],input[type=search],input[type=number],input[type=date],textarea,select{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--text)}
+@media (max-width:959px){input,select,textarea{font-size:16px}.btn{padding:10px 14px}}
+textarea{min-height:84px;resize:vertical;line-height:1.5}
+input[type=number]{font-variant-numeric:tabular-nums}
+input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px;flex:none}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:.74rem;font-weight:600;white-space:nowrap;background:color-mix(in srgb,var(--muted) 16%,transparent);color:var(--muted)}
+.chip.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.card.flush{padding:0;overflow:hidden}
+.card>.head{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card.flush>.head{padding:14px 16px;margin:0;border-bottom:1px solid var(--line)}
+.stack{display:grid;gap:14px;align-content:start;min-width:0}
+.stack>*{min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 .between{justify-content:space-between}
-iframe.mail{width:100%;height:560px;border:1px solid var(--line);background:#f3f1ec}
-ol.steps{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--mist)}
-ol.steps b{color:var(--paper);font-weight:500}
-code{font-family:var(--mono);font-size:.82em;background:var(--wall);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
-@media (prefers-reduced-motion:no-preference){.card,.stage{animation:in .45s ease both}@keyframes in{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}}
+.msg{padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--warn) 12%,transparent);color:var(--text);border:1px solid color-mix(in srgb,var(--warn) 35%,transparent)}
+.msg.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 12%,transparent);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.empty{color:var(--muted);padding:28px 16px;text-align:center}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.86em;background:var(--sunk);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+
+/* sign in */
+.signin{max-width:400px;margin:10vh auto 0;display:grid;gap:14px;padding:26px}
+.signin h1{font-size:1.5rem}
+.signin .mono,.signin label{font-size:.72rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.signin input{padding:11px 12px}
+.signin .btn{padding:11px 14px}
+.note{color:var(--muted);font-size:.9rem}
+.gate{padding:0 16px}
+
+/* lists */
+.tools{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}
+.search{position:relative;flex:1 1 220px;max-width:340px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);width:16px;height:16px}
+.search input{padding-left:32px}
+.seg{display:inline-flex;background:var(--sunk);border-radius:9px;padding:3px;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.seg button{border:0;background:none;border-radius:7px;padding:5px 11px;color:var(--muted);font-weight:600;white-space:nowrap;font-size:.88rem}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--text);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.seg button span{font-weight:500;opacity:.75;margin-left:4px}
+.tools .end{margin-left:auto;display:flex;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{position:sticky;top:0;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface)}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;align-items:center}
+th button:hover{color:var(--text)}
+td{padding:9px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--sunk)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+td small{display:block}
+td.fit,th.fit{width:1%;white-space:nowrap}
+td input[type=number]{max-width:104px;padding:6px 8px}
+.thumb{width:52px;height:40px;border-radius:6px;object-fit:cover;background:var(--sunk);display:block}
+.cards{display:grid;gap:8px}
+.item{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--text);min-width:0}
+.item .grow{flex:1;min-width:0;display:grid;gap:2px}
+.item .grow b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .side-r{display:grid;gap:4px;justify-items:end;flex:none}
+.item .thumb{width:64px;height:64px;border-radius:8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.tile{display:grid;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-align:left;padding:0;color:var(--text)}
+.tile:hover{border-color:var(--muted)}
+.tile img,.tile .ph{aspect-ratio:4/3;width:100%;object-fit:cover;background:var(--sunk);display:block}
+.tile .meta{padding:10px 12px 12px;display:grid;gap:4px}
+.bulk{display:flex;gap:10px;align-items:center;padding:8px 14px;background:var(--sunk);border-bottom:1px solid var(--line)}
+.fab{position:fixed;right:16px;bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px) + 14px);z-index:6;width:54px;height:54px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;box-shadow:var(--shadow)}
+.fab svg.i{width:24px;height:24px}
+
+/* home */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:4px;text-align:left;color:var(--text)}
+.kpi b{font-size:1.55rem;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;align-items:start}
+.todo{display:grid}
+.todo button{display:flex;gap:12px;align-items:center;justify-content:space-between;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 16px;color:var(--text)}
+.todo button:last-child{border-bottom:0}
+.todo button:hover{background:var(--sunk)}
+.todo .go{color:var(--accent);font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.feed{display:grid}
+.feed div{display:flex;gap:10px;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
+.feed div:last-child{border-bottom:0}
+@media (max-width:959px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}.kpi b{font-size:1.3rem}}
+
+/* editor */
+.editor{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:18px;align-items:start}
+.editor>*,.wide{min-width:0}
+.editor .pic{position:sticky;top:76px}
+@media (max-width:959px){.editor{grid-template-columns:minmax(0,1fr)}.editor .pic{position:static}}
+.drop{border:1.5px dashed var(--line);border-radius:12px;background:var(--sunk);min-height:220px;display:grid;place-items:center;text-align:center;padding:12px;cursor:pointer;color:var(--muted)}
+.drop:hover{border-color:var(--accent)}
+.drop img{max-width:100%;max-height:440px;display:block;border-radius:6px}
+.field{display:grid;gap:5px;min-width:0}
+.field>span{font-size:.8rem;font-weight:600}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.checks{display:flex;flex-wrap:wrap;gap:6px}
+.check{display:inline-flex;gap:7px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;background:var(--surface)}
+.check:has(input:checked){border-color:var(--accent);color:var(--accent);font-weight:600}
+.sizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 22px}
+.sizes .line{display:grid;grid-template-columns:minmax(0,1fr) 104px;gap:10px;align-items:center}
+.sizes .line label{display:flex;gap:9px;align-items:center;cursor:pointer}
+.money{position:relative}.money::before{content:"$";position:absolute;left:9px;top:50%;transform:translateY(-50%);color:var(--muted)}
+.money input{padding-left:20px}
+.savebar{position:sticky;bottom:0;z-index:4;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 0;background:var(--bg);border-top:1px solid var(--line)}
+@media (max-width:959px){.savebar{bottom:calc(var(--tab) + env(safe-area-inset-bottom,0px))}.pair{grid-template-columns:minmax(0,1fr)}}
+.matrix td,.matrix th{padding:6px 10px;font-size:.88rem}
+
+/* settings */
+pre.doc{white-space:pre-wrap;font-family:var(--body);font-size:.9rem;background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:14px;margin:0;max-height:420px;overflow:auto}
+iframe.mail{width:100%;height:560px;border:1px solid var(--line);border-radius:8px;background:#f3f1ec}
+ol.steps{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--muted)}
+ol.steps b{color:var(--text);font-weight:600}
+.menu{display:grid}
+.menu button,.menu a{display:flex;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;padding:14px 16px;color:var(--text);text-decoration:none;text-align:left;font-weight:500}
+.menu>:last-child{border-bottom:0}
+
+/* detail panel */
+.veil{position:fixed;inset:0;z-index:20;background:rgba(10,12,16,.42);display:flex;justify-content:flex-end}
+.panel{width:min(460px,100%);height:100%;background:var(--bg);box-shadow:var(--shadow);display:flex;flex-direction:column}
+.panel>header{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;border-bottom:1px solid var(--line);background:var(--surface)}
+.panel>.body{padding:16px;overflow-y:auto;display:grid;gap:14px;align-content:start;flex:1;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 24px)}
+dl.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0}
+dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.toast{position:fixed;left:50%;bottom:calc(var(--tab) + 24px);transform:translateX(-50%);z-index:30;background:var(--text);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:600;box-shadow:var(--shadow);max-width:calc(100% - 32px)}
+@media (prefers-reduced-motion:no-preference){.panel{animation:slide .22s ease both}@keyframes slide{from{transform:translateX(24px);opacity:.4}to{transform:none;opacity:1}}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="bar">
-    <a class="brand" href="../">White Light <span>Photo Works</span></a>
-    <div class="who" id="who"></div>
-  </header>
-  <main id="app"><p class="empty">Loading&hellip;</p></main>
-</div>
+<div id="app"><p class="empty">Loading&hellip;</p></div>
 <script src="../vendor/supabase.js"></script>
 <script>
 (function(){
@@ -89,8 +221,10 @@ code{font-family:var(--mono);font-size:.82em;background:var(--wall);padding:1px 
   var URL_ = 'https://omdncigjrheizlsehqoy.supabase.co';
   var KEY = 'sb_publishable_-bQd6ge1l9PvScHjzLOLUA_6tbmu5g5';
   var sb = supabase.createClient(URL_, KEY);
-  var app = document.getElementById('app'), who = document.getElementById('who');
-  var session = null, role = null, tab = null;
+  var app = document.getElementById('app'), who = document.createElement('div');
+  var session = null, role = null, page = null, pageState = null;
+  var wideQuery = window.matchMedia('(min-width: 960px)');
+  function isWide(){ return wideQuery.matches; }
 
   // ---------- small helpers. Text always goes in as text, never as markup. ----------
   function h(tag, attrs){
@@ -101,27 +235,53 @@ code{font-family:var(--mono);font-size:.82em;background:var(--wall);padding:1px 
       else if (attrs[k] === true) el.setAttribute(k, '');
       else if (attrs[k] !== false && attrs[k] != null) el.setAttribute(k, attrs[k]);
     }
-    (function add(list){ for (i = 0; i < list.length; i++) { var c = list[i];
+    (function add(list){ for (var i = 0; i < list.length; i++) { var c = list[i];
       if (c == null || c === false) continue;
       if (Array.isArray(c)) add(c); else el.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c))); } })(kids);
     return el;
   }
+  var ICONS = {
+    home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',
+    image: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M9 9h.01',
+    box: 'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',
+    users: 'M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 19v-1a4 4 0 0 0-3-3.9M15.5 3.2a3.5 3.5 0 0 1 0 6.6',
+    doc: 'M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6',
+    tag: 'M3 12V4h8l10 10-8 8zM7.5 8h.01',
+    mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
+    check: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M8 12l3 3 5-6',
+    more: 'M5 12h.01M12 12h.01M19 12h.01',
+    out: 'M14 4h6v6M20 4l-9 9M18 14v6H4V6h6',
+    plus: 'M12 5v14M5 12h14',
+    search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M20 20l-4-4',
+    x: 'M6 6l12 12M18 6L6 18',
+    down: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+    back: 'M15 5l-7 7 7 7',
+    printer: 'M7 9V4h10v5M7 17H4v-7h16v7h-3M7 14h10v6H7z',
+    exit: 'M10 4H5v16h5M15 8l4 4-4 4M19 12H9'
+  };
+  function icon(name){
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'i'); s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', ICONS[name] || ''); s.appendChild(p); return s;
+  }
   var money = function(c){ return '$' + ((c || 0) / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+  var dollars = function(c){ return '$' + Math.round((c || 0) / 100).toLocaleString('en-US'); };
   var day = function(t){ return t ? new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''; };
   var when = function(t){ return t ? new Date(t).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : ''; };
-  var words = function(s){ return String(s || '').replace(/_/g, ' '); };
+  var words = function(s){ s = String(s || '').replace(/[_.]/g, ' '); return s.charAt(0).toUpperCase() + s.slice(1); };
+  function plural(n, one, many){ return n + ' ' + (n === 1 ? one : many); }
   function chip(text, kind){ return h('span', {class: 'chip' + (kind ? ' ' + kind : '')}, words(text)); }
+  var STATUS = {published: 'On the website', draft: 'Draft', archived: 'Archived', pending_payment: 'Awaiting payment', pending: 'Being prepared'};
   function statusChip(s){
     var good = ['paid','delivered','issued','sent','active','shipped','published','done'], bad = ['cancelled','refunded','failed','bounced','revoked','exception','rejected'];
-    return chip(s, good.indexOf(s) > -1 ? 'ok' : bad.indexOf(s) > -1 ? 'bad' : 'warn');
+    return chip(STATUS[s] || s, good.indexOf(s) > -1 ? 'ok' : bad.indexOf(s) > -1 ? 'bad' : s === 'draft' || s === 'archived' || s === 'retired' ? null : 'warn');
   }
-  function table(cols, rows, emptyText){
-    if (!rows || !rows.length) return h('p', {class: 'empty'}, emptyText || 'Nothing here yet.');
+  function simpleTable(cols, list, emptyText){
+    if (!list || !list.length) return h('p', {class: 'empty'}, emptyText || 'Nothing here yet.');
     return h('div', {class: 'scroll'}, h('table', null,
       h('thead', null, h('tr', null, cols.map(function(c){ return h('th', {class: c.num ? 'num' : null}, c.label); }))),
-      h('tbody', null, rows.map(function(r){ return h('tr', null, cols.map(function(c){ return h('td', {class: c.num ? 'num' : null}, c.cell(r)); })); }))));
+      h('tbody', null, list.map(function(r){ return h('tr', null, cols.map(function(c){ return h('td', {class: c.num ? 'num' : null}, c.cell(r)); })); }))));
   }
-  function section(title, lead){ return h('div', {class: 'stack'}, h('div', null, h('h2', null, title), lead ? h('p', {class: 'note', style: 'margin-top:6px'}, lead) : null)); }
+  function card(title, body, action, flush){ return h('div', {class: 'card' + (flush ? ' flush' : '')}, title ? h('div', {class: 'head'}, h('h3', null, title), action || null) : null, body); }
   async function api(path, method){
     var res = await fetch(URL_ + '/functions/v1/api/' + path, {method: method || 'GET', headers: {Authorization: 'Bearer ' + session.access_token, apikey: KEY, 'Content-Type': 'application/json'}, body: method === 'POST' ? '{}' : undefined});
     var out = await res.json().catch(function(){ return {}; });
@@ -135,7 +295,82 @@ code{font-family:var(--mono);font-size:.82em;background:var(--wall);padding:1px 
     var r = await q; return r.error ? 0 : (r.count || 0);
   }
   function show(node){ app.replaceChildren(node); }
-  function fail(e){ return h('p', {class: 'msg bad'}, e && e.message ? e.message : 'Something went wrong.'); }
+  function fail(e){ return h('p', {class: 'msg bad', role: 'alert'}, e && e.message ? e.message : 'Something went wrong.'); }
+  var toastTimer;
+  function toast(text){
+    var old = document.querySelector('.toast'); if (old) old.remove();
+    var t = h('div', {class: 'toast', role: 'status'}, text); document.body.appendChild(t);
+    clearTimeout(toastTimer); toastTimer = setTimeout(function(){ t.remove(); }, 3200);
+  }
+
+  // ---------- detail panel: slides in from the right on desktop, fills the screen on a phone ----------
+  var veil = null;
+  function closePanel(){ if (veil) { veil.remove(); veil = null; document.removeEventListener('keydown', escPanel); } }
+  function escPanel(e){ if (e.key === 'Escape') closePanel(); }
+  function openPanel(title, sub, body){
+    closePanel();
+    var x = h('button', {class: 'btn icon', type: 'button', 'aria-label': 'Close', onclick: closePanel}, icon('x'));
+    veil = h('div', {class: 'veil', onclick: function(e){ if (e.target === veil) closePanel(); }},
+      h('aside', {class: 'panel', role: 'dialog', 'aria-label': title}, h('header', null, h('div', {style: 'min-width:0'}, h('h2', null, title), sub ? h('small', null, sub) : null), x), h('div', {class: 'body'}, body)));
+    document.body.appendChild(veil); document.addEventListener('keydown', escPanel); x.focus();
+  }
+  function kv(pairs){ return h('dl', {class: 'kv'}, pairs.filter(function(p){ return p && p[1] != null && p[1] !== ''; }).map(function(p){ return [h('dt', null, p[0]), h('dd', null, p[1])]; })); }
+
+  // ---------- one list component. Desktop gets a sortable table, search, filters, export and
+  // bulk actions. A phone gets search, filters and tappable cards. ----------
+  function dataView(o){
+    var q = '', f = 0, sortBy = null, dir = 1, picked = {}, mode = 'table';
+    var wide = isWide(), host = h('div', {class: 'stack'}), list = h('div'), tools = h('div', {class: 'tools'});
+    var filters = o.filters || [];
+    function visible(){
+      var out = o.rows.filter(function(r){ return (!filters.length || !filters[f].test || filters[f].test(r)) && (!q || o.search(r).toLowerCase().indexOf(q) > -1); });
+      if (sortBy) out.sort(function(a, b){ var x = sortBy.val(a), y = sortBy.val(b); x = x == null ? '' : x; y = y == null ? '' : y; return (typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), 'en', {numeric: true})) * dir; });
+      return out;
+    }
+    function exportCsv(){
+      var cols = o.cols.filter(function(c){ return c.label && c.val; });
+      var esc = function(v){ v = v == null ? '' : String(v); if (/^[=+\-@]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
+      var text = [cols.map(function(c){ return esc(c.label); }).join(',')].concat(visible().map(function(r){ return cols.map(function(c){ return esc(c.val(r)); }).join(','); })).join('\r\n');
+      var a = h('a', {href: URL.createObjectURL(new Blob([text], {type: 'text/csv'})), download: (o.name || 'export') + '-' + new Date().toISOString().slice(0, 10) + '.csv'});
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    function drawTools(){
+      var kids = [];
+      if (o.search && o.rows.length) { var inp = h('input', {type: 'search', placeholder: o.placeholder || 'Search', 'aria-label': 'Search', value: q, oninput: function(){ q = inp.value.trim().toLowerCase(); drawList(); }}); kids.push(h('div', {class: 'search'}, icon('search'), inp)); }
+      if (filters.length && o.rows.length) kids.push(h('div', {class: 'seg', role: 'group', 'aria-label': 'Filter'}, filters.map(function(x, i){
+        return h('button', {type: 'button', 'aria-pressed': String(i === f), onclick: function(){ f = i; picked = {}; drawTools(); drawList(); }}, x.label, h('span', null, o.rows.filter(function(r){ return !x.test || x.test(r); }).length)); })));
+      var end = [];
+      if (wide && o.tile && o.rows.length) end.push(h('div', {class: 'seg'}, [['table', 'List'], ['tiles', 'Grid']].map(function(m){ return h('button', {type: 'button', 'aria-pressed': String(mode === m[0]), onclick: function(){ mode = m[0]; drawTools(); drawList(); }}, m[1]); })));
+      if (wide && o.rows.length && o.name) end.push(h('button', {class: 'btn ghost small', type: 'button', onclick: exportCsv}, icon('down'), 'Export'));
+      if (end.length) kids.push(h('div', {class: 'end'}, end));
+      tools.replaceChildren.apply(tools, kids);
+      tools.hidden = !kids.length;
+    }
+    function drawList(){
+      var data = visible();
+      if (!o.rows.length) return list.replaceChildren(h('div', {class: 'card'}, h('div', {class: 'empty'}, o.empty || 'Nothing here yet.')));
+      if (!data.length) return list.replaceChildren(h('div', {class: 'card'}, h('p', {class: 'empty'}, 'Nothing matches. Try a different search or filter.')));
+      if (!wide) return list.replaceChildren(h('div', {class: 'cards'}, data.map(function(r){
+        var kids = o.card(r); return o.open ? h('button', {class: 'item', type: 'button', onclick: function(){ o.open(r); }}, kids) : h('div', {class: 'item'}, kids); })));
+      if (mode === 'tiles' && o.tile) return list.replaceChildren(h('div', {class: 'tiles'}, data.map(function(r){ return h('button', {class: 'tile', type: 'button', onclick: function(){ o.open(r); }}, o.tile(r)); })));
+      var ids = Object.keys(picked).filter(function(k){ return picked[k]; });
+      var bulk = o.bulk && ids.length ? h('div', {class: 'bulk'}, h('b', null, ids.length + ' selected'), o.bulk.map(function(b){ return h('button', {class: 'btn ghost small', type: 'button', onclick: function(){ b.run(o.rows.filter(function(r){ return picked[r.id]; })); }}, b.label); }),
+        h('button', {class: 'btn icon small', type: 'button', onclick: function(){ picked = {}; drawList(); }}, 'Clear')) : null;
+      var all = h('input', {type: 'checkbox', 'aria-label': 'Select all', checked: data.length && data.every(function(r){ return picked[r.id]; }), onchange: function(){ data.forEach(function(r){ picked[r.id] = all.checked; }); drawList(); }});
+      list.replaceChildren(h('div', {class: 'card flush'}, bulk, h('div', {class: 'scroll'}, h('table', null,
+        h('thead', null, h('tr', null, o.bulk ? h('th', {class: 'fit'}, all) : null, o.cols.map(function(c){
+          return h('th', {class: (c.num ? 'num ' : '') + (c.fit ? 'fit' : ''), 'aria-sort': sortBy === c ? (dir > 0 ? 'ascending' : 'descending') : null}, c.val && c.label ? h('button', {type: 'button', onclick: function(){ if (sortBy === c) dir = -dir; else { sortBy = c; dir = 1; } drawList(); }}, c.label, sortBy === c ? (dir > 0 ? ' ↑' : ' ↓') : '') : c.label); }))),
+        h('tbody', null, data.map(function(r){
+          return h('tr', {class: o.open ? 'click' : null, onclick: o.open ? function(e){ if (e.target.closest('input,button,a')) return; o.open(r); } : null},
+            o.bulk ? h('td', {class: 'fit'}, h('input', {type: 'checkbox', 'aria-label': 'Select', checked: !!picked[r.id], onchange: function(e){ picked[r.id] = e.target.checked; drawList(); }})) : null,
+            o.cols.map(function(c, i){ var v = c.cell ? c.cell(r) : c.val(r);
+              return h('td', {class: (c.num ? 'num ' : '') + (c.fit ? 'fit' : '')}, i === (o.cols[0].label ? 0 : 1) && o.open ? h('a', {href: '#', style: 'color:inherit;text-decoration:none;font-weight:600', onclick: function(e){ e.preventDefault(); o.open(r); }}, v) : v); })); }))))),
+        h('small', {style: 'display:block;padding:8px 2px'}, data.length === o.rows.length ? plural(data.length, o.one || 'row', o.many || 'rows') : data.length + ' of ' + o.rows.length + ' ' + (o.many || 'rows')));
+    }
+    drawTools(); drawList();
+    host.append(tools, list);
+    return host;
+  }
 
   // ---------- signed out ----------
   // Two ways in from the same email: tap the link, or type the code. The code works even when
@@ -191,187 +426,516 @@ code{font-family:var(--mono);font-size:.82em;background:var(--wall);padding:1px 
     code.focus();
   }
 
-  // ---------- owner ----------
-  var ownerTabs = {
-    Overview: async function(){
+  // ---------- shared reference data for the owner screens ----------
+  var ref = null;
+  async function loadRef(force){
+    if (ref && !force) return ref;
+    var r = await Promise.all([
+      rows(sb.from('sections').select('id,slug,name').order('sort')),
+      rows(sb.from('print_sizes').select('id,label,sort').order('sort')),
+      rows(sb.from('materials').select('id,slug,name,price_multiplier').order('price_multiplier')),
+      rows(sb.from('frame_options').select('id,slug,name,frame_prices(size_id,price_cents)').order('name')),
+      rows(sb.from('artists').select('id,display_name').order('display_name')),
+      rows(sb.from('settings').select('key,value'))]);
+    var set = {}; r[5].forEach(function(x){ set[x.key] = x.value; });
+    ref = {sections: r[0], sizes: r[1], materials: r[2], frames: r[3], artists: r[4], settings: set};
+    return ref;
+  }
+  var previewUrl = function(path){ return URL_ + '/storage/v1/object/public/previews/' + path; };
+  function field(label, control, hint){ return h('label', {class: 'field'}, h('span', null, label), control, hint ? h('small', null, hint) : null); }
+  function previewOf(p){ return (p.image_assets || []).filter(function(a){ return a.kind === 'preview'; })[0]; }
+  function fromPrice(p){ var a = (p.photograph_prices || []).filter(function(x){ return x.active; }).map(function(x){ return x.base_price_cents; }); return a.length ? Math.min.apply(null, a) : null; }
+  var PHOTO_SELECT = 'id,slug,title,story,location,taken_on,is_bw,is_mature,status,artist_id,created_at,published_at,image_assets(id,kind,path,width,height),photograph_sections(section_id),photograph_prices(size_id,base_price_cents,active),editions(id,edition_size,signed_multiplier,status)';
+
+  // Shrinks the photo for the web and adds the faint copyright mark, in the browser.
+  async function makePreview(file){
+    var bmp;
+    try { bmp = await createImageBitmap(file, {imageOrientation: 'from-image'}); }
+    catch (e) { throw new Error('That file could not be read as an image. Please use a JPEG, PNG or WebP.'); }
+    var k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
+    var w = Math.round(bmp.width * k), ht = Math.round(bmp.height * k);
+    var c = document.createElement('canvas'); c.width = w; c.height = ht;
+    var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, ht);
+    var fs = Math.round(Math.min(w, ht) / 15), text = '© WHITE LIGHT PHOTO WORKS', m = Math.round(w * 0.035);
+    x.font = '700 ' + fs + 'px Helvetica, Arial, sans-serif'; x.textBaseline = 'top';
+    var step = x.measureText(text).width + fs * 2.2;
+    function run(tx, ty, angle){
+      x.save(); x.translate(tx, ty); x.rotate(angle);
+      for (var d = 0; d < ht + step; d += step) {
+        x.fillStyle = 'rgba(0,0,0,0.05)'; x.fillText(text, d + 2, 2);
+        x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillText(text, d, 0);
+      }
+      x.restore();
+    }
+    run(m, ht, -Math.PI / 2); run(w - m, 0, Math.PI / 2);
+    var fs2 = Math.max(11, Math.round(Math.max(w, ht) / 95)), tag = '© White Light Photo Works';
+    x.font = fs2 + 'px Helvetica, Arial, sans-serif';
+    var tw = x.measureText(tag).width, pad = fs2 * 0.55, bx = w - fs2 * 0.9 - tw - pad * 2, by = ht - fs2 * 0.9 - fs2 - pad * 2;
+    x.fillStyle = 'rgba(11,14,18,0.75)'; x.fillRect(bx, by, tw + pad * 2, fs2 + pad * 2);
+    x.fillStyle = 'rgba(255,255,255,0.92)'; x.fillText(tag, bx + pad, by + pad * 0.8);
+    var blob = await new Promise(function(res){ c.toBlob(res, 'image/webp', 0.86); });
+    var ext = 'webp';
+    if (!blob || blob.type !== 'image/webp') { blob = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.88); }); ext = 'jpg'; }
+    if (!blob) throw new Error('The image could not be prepared. Please try a different file.');
+    return {blob: blob, width: w, height: ht, ext: ext};
+  }
+
+  // ---------- add or edit one photograph ----------
+  function photoEditor(p, ctx){
+    var isNew = !p, r = ref, defaults = r.settings.default_prices || {};
+    var asset = p && previewOf(p), edition = p && (p.editions || [])[0];
+    var prepared = null, out = h('div'), live = p && p.status === 'published';
+    var img = h('img', {alt: 'Preview', hidden: !asset, src: asset ? previewUrl(asset.path) : null});
+    var prompt = h('div', {hidden: !!asset}, h('p', {style: 'font-weight:600;color:var(--text)'}, 'Choose a photograph'), h('small', null, 'JPEG, PNG or WebP. It is resized for the web and given a faint copyright mark.'));
+    var file = h('input', {type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true, onchange: async function(){
+      if (!file.files[0]) return;
+      out.replaceChildren(h('p', {class: 'msg'}, 'Preparing the image…'));
+      try { prepared = await makePreview(file.files[0]); img.src = URL.createObjectURL(prepared.blob); img.hidden = false; prompt.hidden = true; out.replaceChildren(); }
+      catch (e) { out.replaceChildren(fail(e)); }
+    }});
+    var drop = h('div', {class: 'drop', role: 'button', tabindex: '0', 'aria-label': 'Choose a photograph', onclick: function(){ file.click(); }, onkeydown: function(e){ if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } }}, img, prompt);
+    var title = h('input', {type: 'text', value: p ? p.title : '', placeholder: 'For example, Colony Under the Ice', maxlength: '120'});
+    var story = h('textarea', {placeholder: 'A sentence or two about the photograph. Optional.'}, p && p.story || '');
+    var place = h('input', {type: 'text', value: p && p.location || '', placeholder: 'Optional'});
+    var taken = h('input', {type: 'date', value: p && p.taken_on || ''});
+    var artist = h('select', null, r.artists.map(function(a){ return h('option', {value: a.id, selected: p ? p.artist_id === a.id : false}, a.display_name); }));
+    var inSection = {}; (p && p.photograph_sections || []).forEach(function(x){ inSection[x.section_id] = true; });
+    var secBoxes = r.sections.map(function(sec){ var cb = h('input', {type: 'checkbox', value: sec.id, checked: !!inSection[sec.id]}); return {cb: cb, slug: sec.slug, el: h('label', {class: 'check'}, cb, sec.name)}; });
+    var mature = h('input', {type: 'checkbox', checked: !!(p && p.is_mature)});
+    var have = {}; (p && p.photograph_prices || []).forEach(function(x){ have[x.size_id] = x; });
+    var matrix = h('div');
+    var sizeRows = r.sizes.map(function(z){
+      var ex = have[z.id], cents = ex ? ex.base_price_cents : (defaults[z.label] || 0);
+      var cb = h('input', {type: 'checkbox', checked: ex ? ex.active : isNew, onchange: drawMatrix});
+      var price = h('input', {type: 'number', min: '0', step: '1', inputmode: 'numeric', value: String(Math.round(cents / 100)), 'aria-label': 'Price for ' + z.label, oninput: drawMatrix});
+      return {size: z, cb: cb, price: price, el: h('div', {class: 'line'}, h('label', null, cb, z.label), h('div', {class: 'money'}, price))};
+    });
+    var edOn = h('input', {type: 'checkbox', checked: !!edition, disabled: !!edition, onchange: drawMatrix});
+    var edSize = h('input', {type: 'number', min: '1', max: '2000', step: '1', value: String(edition ? edition.edition_size : (r.settings.default_edition_size || 200)), disabled: !!edition});
+    var edMult = h('input', {type: 'number', min: '1', max: '20', step: '0.1', value: String(edition ? Number(edition.signed_multiplier) : 2), disabled: !!edition, oninput: drawMatrix});
+    // Desktop only: what a buyer pays for every size and paper, worked out as you type.
+    function drawMatrix(){
+      var on = sizeRows.filter(function(x){ return x.cb.checked; });
+      if (!on.length) return matrix.replaceChildren(h('p', {class: 'muted'}, 'Tick a size to see what buyers will pay.'));
+      matrix.replaceChildren(h('div', {class: 'scroll'}, h('table', {class: 'matrix'},
+        h('thead', null, h('tr', null, h('th', null, 'Unframed'), r.materials.map(function(m){ return h('th', {class: 'num'}, m.name); }), edOn.checked ? h('th', {class: 'num'}, 'Signed, from') : null)),
+        h('tbody', null, on.map(function(x){ var base = Number(x.price.value || 0);
+          return h('tr', null, h('td', null, x.size.label), r.materials.map(function(m){ return h('td', {class: 'num'}, '$' + Math.round(base * Number(m.price_multiplier)).toLocaleString('en-US')); }),
+            edOn.checked ? h('td', {class: 'num'}, '$' + Math.round(base * Number(edMult.value || 1)).toLocaleString('en-US')) : null); })))));
+    }
+    drawMatrix();
+
+    async function save(publish){
+      out.replaceChildren(h('p', {class: 'msg'}, 'Saving…'));
+      try {
+        var t = title.value.trim();
+        if (!t) throw new Error('Please give the photograph a title.');
+        if (isNew && !prepared) throw new Error('Please choose a photograph to upload.');
+        var offered = sizeRows.filter(function(x){ return x.cb.checked; });
+        if ((publish || (live && publish === null)) && !offered.length) throw new Error('Tick at least one size before it goes on the website.');
+        if (offered.some(function(x){ return !(Number(x.price.value) > 0); })) throw new Error('Every ticked size needs a price above zero.');
+        var id = p && p.id;
+        var body = {title: t, story: story.value.trim() || null, location: place.value.trim() || null, taken_on: taken.value || null, artist_id: artist.value, is_bw: secBoxes.some(function(x){ return x.cb.checked && x.slug === 'black-and-white'; }), is_mature: mature.checked};
+        if (prepared) body.orientation = prepared.width > prepared.height * 1.9 ? 'panoramic' : prepared.width > prepared.height * 1.08 ? 'landscape' : prepared.height > prepared.width * 1.08 ? 'portrait' : 'square';
+        if (isNew) {
+          body.slug = (t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'photograph') + '-' + Math.random().toString(36).slice(2, 6);
+          var ins = await sb.from('photographs').insert(body).select('id').single(); if (ins.error) throw new Error(ins.error.message); id = ins.data.id;
+        } else { var up = await sb.from('photographs').update(body).eq('id', id); if (up.error) throw new Error(up.error.message); }
+        if (prepared) {
+          var path = artist.value + '/' + id + '-' + Date.now() + '.' + prepared.ext;
+          var st = await sb.storage.from('previews').upload(path, prepared.blob, {contentType: prepared.blob.type, cacheControl: '31536000'}); if (st.error) throw new Error('The upload failed: ' + st.error.message);
+          var row = {photograph_id: id, kind: 'preview', bucket: 'previews', path: path, width: prepared.width, height: prepared.height, bytes: prepared.blob.size};
+          var ia = asset ? await sb.from('image_assets').update(row).eq('id', asset.id) : await sb.from('image_assets').insert(row); if (ia.error) throw new Error(ia.error.message);
+          if (asset) await sb.storage.from('previews').remove([asset.path]);
+        }
+        var d1 = await sb.from('photograph_sections').delete().eq('photograph_id', id); if (d1.error) throw new Error(d1.error.message);
+        var picks = secBoxes.filter(function(x){ return x.cb.checked; }).map(function(x){ return {photograph_id: id, section_id: x.cb.value}; });
+        if (picks.length) { var s1 = await sb.from('photograph_sections').insert(picks); if (s1.error) throw new Error(s1.error.message); }
+        var prices = sizeRows.filter(function(x){ return x.cb.checked || have[x.size.id]; }).map(function(x){ return {photograph_id: id, size_id: x.size.id, base_price_cents: Math.round(Number(x.price.value || 0) * 100), active: x.cb.checked}; });
+        if (prices.length) { var pr = await sb.from('photograph_prices').upsert(prices); if (pr.error) throw new Error(pr.error.message); }
+        if (edOn.checked && !edition) { var ed = await sb.from('editions').insert({photograph_id: id, edition_size: Math.round(Number(edSize.value)), signed_multiplier: Number(edMult.value)}); if (ed.error) throw new Error(ed.error.message); }
+        if (publish !== null) { var stt = await sb.from('photographs').update(publish ? {status: 'published', published_at: new Date().toISOString()} : {status: 'draft'}).eq('id', id); if (stt.error) throw new Error(stt.error.message); }
+        toast(publish ? '“' + t + '” is now on the website' : publish === false && live ? 'Taken off the website' : 'Saved'); go('photos');
+      } catch (e) { out.replaceChildren(fail(e)); }
+    }
+    async function removeDraft(){
+      out.replaceChildren(h('p', {class: 'msg'}, 'Deleting…'));
+      try {
+        await sb.from('editions').delete().eq('photograph_id', p.id);
+        var d = await sb.from('photographs').delete().eq('id', p.id); if (d.error) throw new Error('This photograph has orders against it, so it cannot be deleted. Take it off the website instead.');
+        if (asset) await sb.storage.from('previews').remove([asset.path]);
+        toast('Deleted'); go('photos');
+      } catch (e) { out.replaceChildren(fail(e)); }
+    }
+    var confirmDel = h('button', {class: 'btn danger', type: 'button', hidden: true, onclick: removeDraft}, 'Yes, delete it');
+    ctx.title(isNew ? 'Add a photograph' : p.title, isNew ? 'One photograph at a time' : (live ? 'On the website' : 'Draft, not on the website'));
+    ctx.actions(h('button', {class: 'btn ghost', type: 'button', onclick: function(){ go('photos'); }}, icon('back'), 'Back'));
+    return h('div', {class: 'stack'},
+      h('div', {class: 'editor'},
+        h('div', {class: 'pic stack'}, drop, file, h('small', null, 'Only this web-size copy is stored. Keep the full-resolution original safe yourself.'),
+          p ? h('div', {class: 'card wide'}, kv([['Added', day(p.created_at)], ['Published', day(p.published_at)], ['Web address', p.slug], ['Image', asset && asset.width ? asset.width + ' × ' + asset.height + ' px' : null]])) : null),
+        h('div', {class: 'stack'},
+          card('Details', h('div', {class: 'stack'}, field('Title', title), field('Story', story), h('div', {class: 'pair'}, field('Where it was taken', place), field('Date taken', taken)),
+            r.artists.length > 1 ? field('Artist', artist) : null,
+            h('div', {class: 'field'}, h('span', null, 'Sections'), h('div', {class: 'checks'}, secBoxes.map(function(x){ return x.el; }))),
+            h('div', {class: 'checks'}, h('label', {class: 'check'}, mature, 'Mature content, adults only')))),
+          card('Sizes and prices', h('div', {class: 'stack'}, h('small', null, 'Tick the sizes to offer. Each price is for an unframed print on standard paper. Other papers and frames add to it.'),
+            h('div', {class: 'sizes'}, sizeRows.map(function(x){ return x.el; })))),
+          card('Signed limited edition', h('div', {class: 'stack'}, h('small', null, edition ? 'This photograph has a signed edition. Its size cannot be changed once created.' : 'Offer signed, numbered prints as well as open prints. The size cannot be changed later.'),
+            h('label', {class: 'check', style: 'justify-self:start'}, edOn, 'Offer a signed edition'),
+            h('div', {class: 'pair'}, field('Edition size', edSize, 'How many signed prints will ever exist.'), field('Signed price multiplier', edMult, 'A signed print costs this many times the open print.')))),
+          h('div', {class: 'wide'}, card('What buyers will pay', h('div', {class: 'stack'}, matrix, h('small', null, 'Frames are added on top. Change papers and frames under Prices and options.')))))),
+      out,
+      h('div', {class: 'savebar'},
+        live ? h('button', {class: 'btn', type: 'button', onclick: function(){ save(null); }}, 'Save changes') : h('button', {class: 'btn', type: 'button', onclick: function(){ save(true); }}, 'Publish to the website'),
+        live ? h('button', {class: 'btn ghost', type: 'button', onclick: function(){ save(false); }}, 'Take off the website') : h('button', {class: 'btn ghost', type: 'button', onclick: function(){ save(isNew ? false : null); }}, 'Save as draft'),
+        p && !live ? h('button', {class: 'btn danger', type: 'button', style: 'margin-left:auto', onclick: function(e){ e.currentTarget.hidden = true; confirmDel.hidden = false; }}, 'Delete') : null, confirmDel));
+  }
+
+  // ---------- pages ----------
+  var NOT_SALES = ['pending_payment', 'cancelled', 'refunded'], OPEN_ORDERS = ['paid', 'in_production', 'partially_shipped'];
+  function shipTo(a){ if (!a) return ''; return [a.name, a.line1, a.line2, [a.city, a.region, a.postal_code].filter(Boolean).join(', '), a.country].filter(Boolean).join('\n'); }
+  var ORDER_SELECT = 'id,order_number,status,subtotal_cents,shipping_cents,tax_cents,total_cents,created_at,paid_at,ship_to,customers(id,full_name,email),order_items(title_snapshot,options_snapshot,quantity,unit_price_cents),shipments(carrier,tracking_number,tracking_url,status),licence_grants(id,licence_number,status)';
+  function itemLine(i){ return h('div', null, i.title_snapshot + (i.quantity > 1 ? ' × ' + i.quantity : ''), h('small', null, i.options_snapshot && i.options_snapshot.summary || '')); }
+  function trackLink(x){ return /^https:\/\//.test(x.tracking_url || '') ? h('a', {href: x.tracking_url, target: '_blank', rel: 'noopener'}, x.tracking_number) : h('span', null, x.tracking_number); }
+  async function openOrder(o, staff){
+    var body = h('div', {class: 'stack'},
+      h('div', {class: 'row between'}, statusChip(o.status), h('b', {style: 'font-size:1.15rem'}, money(o.total_cents))),
+      card('Items', h('div', {class: 'stack'}, (o.order_items || []).map(function(i){ return h('div', {class: 'row between', style: 'align-items:flex-start;flex-wrap:nowrap'}, itemLine(i), h('span', null, money(i.unit_price_cents * i.quantity))); }),
+        kv([['Subtotal', money(o.subtotal_cents)], ['Shipping', money(o.shipping_cents)], ['Tax', money(o.tax_cents)], ['Total', h('b', null, money(o.total_cents))]]))),
+      staff && o.customers ? card('Buyer', kv([['Name', o.customers.full_name], ['Email', h('a', {href: 'mailto:' + o.customers.email}, o.customers.email)], ['Ship to', h('span', {style: 'white-space:pre-line'}, shipTo(o.ship_to))], ['Placed', when(o.created_at)], ['Paid', when(o.paid_at)]])) : card('Delivery', kv([['Ship to', h('span', {style: 'white-space:pre-line'}, shipTo(o.ship_to))], ['Placed', when(o.created_at)]])),
+      (o.shipments || []).length ? card('Shipping', h('div', {class: 'stack'}, o.shipments.map(function(x){ return h('div', {class: 'row between'}, h('span', null, [x.carrier, x.tracking_number ? trackLink(x) : null].filter(Boolean).map(function(n, i){ return i ? [' ', n] : n; })), statusChip(x.status)); }))) : null,
+      (o.licence_grants || []).length ? card('Licences', h('div', {class: 'stack'}, o.licence_grants.map(function(l){ return h('div', {class: 'row between'}, h('span', null, l.licence_number), statusChip(l.status)); }))) : null);
+    openPanel('Order ' + o.order_number, day(o.created_at), body);
+    if (!staff) return;
+    var ev = await rows(sb.from('order_events').select('at,type').eq('order_id', o.id).order('at', {ascending: false}).limit(40)).catch(function(){ return []; });
+    if (ev.length) body.append(card('History', h('div', {class: 'feed'}, ev.map(function(e){ return h('div', {style: 'padding:8px 0'}, h('span', null, words(e.type)), h('small', null, when(e.at))); }))));
+  }
+  function orderCard(r){ return [h('div', {class: 'grow'}, h('b', null, r.order_number + (r.customers ? ' · ' + (r.customers.full_name || r.customers.email) : '')), h('small', null, (r.order_items || []).map(function(i){ return i.title_snapshot; }).join(', ') || 'No items'), h('small', null, day(r.created_at))), h('div', {class: 'side-r'}, h('b', null, money(r.total_cents)), statusChip(r.status))]; }
+  function licenceView(all){
+    return async function(ctx){
+      var data = await rows(sb.from('licence_grants').select('id,licence_number,title,status,issued_at,created_at,orders(order_number),customers(full_name,email)').order('created_at', {ascending: false}).limit(500));
+      var out = h('div');
+      function dl(r){ return r.status !== 'issued' ? null : h('button', {class: 'btn ghost small', type: 'button', onclick: async function(e){ var b = e.currentTarget; b.disabled = true;
+        try { var l = await api('licence-link?id=' + r.id); window.open(l.url, '_blank', 'noopener'); out.replaceChildren(h('p', {class: 'msg ok'}, ['Your document is ready. ', h('a', {href: l.url, target: '_blank', rel: 'noopener'}, 'Open ' + r.licence_number), '. This link works for five minutes.'])); }
+        catch (err) { out.replaceChildren(fail(err)); } b.disabled = false; }}, icon('down'), 'PDF'); }
+      ctx.title(all ? 'Licences' : 'My licences', all ? 'The signed document sent with every print sold' : 'What you bought and how each image may be used');
+      return h('div', {class: 'stack'}, out, dataView({rows: data, name: all ? 'licences' : null, one: 'licence', many: 'licences', placeholder: 'Search licences',
+        search: function(r){ return [r.licence_number, r.title, r.orders && r.orders.order_number, r.customers && r.customers.full_name, r.customers && r.customers.email].join(' '); },
+        filters: all ? [{label: 'All'}, {label: 'Issued', test: function(r){ return r.status === 'issued'; }}, {label: 'Being prepared', test: function(r){ return r.status === 'pending'; }}] : null,
+        cols: [{label: 'Licence', val: function(r){ return r.licence_number; }}, {label: 'Photograph', val: function(r){ return r.title; }}, {label: 'Order', val: function(r){ return r.orders ? r.orders.order_number : ''; }},
+          all ? {label: 'Buyer', val: function(r){ return r.customers ? (r.customers.full_name || r.customers.email) : ''; }, cell: function(r){ return r.customers ? [r.customers.full_name || '', h('small', null, r.customers.email)] : ''; }} : null,
+          {label: 'Issued', val: function(r){ return r.issued_at || ''; }, cell: function(r){ return day(r.issued_at); }}, {label: 'Status', val: function(r){ return r.status; }, cell: function(r){ return statusChip(r.status); }},
+          {label: '', fit: true, cell: dl}].filter(Boolean),
+        card: function(r){ return [h('div', {class: 'grow'}, h('b', null, r.title), h('small', null, r.licence_number + (r.orders ? ' · order ' + r.orders.order_number : '')), h('div', null, statusChip(r.status))), dl(r)]; },
+        empty: all ? 'No licences yet. One is issued automatically for every print sold.' : 'You have no licences yet. One is issued for every print you buy.'}));
+    };
+  }
+
+  var pages = {
+    home: async function(ctx){
+      await loadRef();
       var c = await Promise.all([
-        count('photographs', function(q){ return q.eq('status', 'published'); }),
-        count('orders', function(q){ return q.eq('status', 'pending_payment'); }),
-        count('orders', function(q){ return q.in('status', ['paid', 'in_production', 'partially_shipped']); }),
-        count('licence_grants', function(q){ return q.eq('status', 'issued'); }),
-        count('orders', function(q){ return q.eq('status', 'shipped'); }),
-        count('orders', function(q){ return q.eq('status', 'delivered'); }),
-        count('customers'), count('email_log', function(q){ return q.eq('status', 'queued'); }),
-        count('licence_grants', function(q){ return q.eq('status', 'pending'); })]);
-      var st = await api('setup-status').catch(function(){ return null; });
-      var ev = await rows(sb.from('order_events').select('at,type,orders(order_number)').order('at', {ascending: false}).limit(10)).catch(function(){ return []; });
-      function stage(n, name, text){ return h('div', {class: 'stage'}, h('span', {class: 'mono'}, name), h('b', null, n), h('p', null, text)); }
-      function svc(name, on, yes, no){ return h('div', {class: 'card svc'}, h('div', {class: 'row between'}, h('h3', null, name), chip(on ? 'connected' : 'not connected', on ? 'ok' : 'warn')), h('p', null, on ? yes : no)); }
-      var s = section('Overview', 'How an order moves through the store, with live counts from the database.');
-      s.append(
-        h('div', {class: 'flow'},
-          stage(c[0], 'Catalog', 'Photographs published and for sale'),
-          stage(c[1], 'Checkout', 'Orders waiting for payment'),
-          stage(c[2], 'In production', 'Paid and being printed'),
-          stage(c[3], 'Licences', 'Signed licences issued' + (c[8] ? ', ' + c[8] + ' being prepared' : '')),
-          stage(c[4], 'Shipped', 'Handed to the carrier'),
-          stage(c[5], 'Delivered', 'Arrived with the buyer')),
-        h('div', {class: 'services'},
-          svc('Database', true, c[6] + ' customers on record. Access rules are on for every table.', ''),
-          svc('Payments', st && st.payments && st.payment_confirmation, 'Stripe is taking payments and confirming them.', 'Stripe keys are not set yet. See the Setup tab.'),
-          svc('Email', st && st.email, 'Customer emails are being sent.', c[7] + ' email' + (c[7] === 1 ? ' is' : 's are') + ' waiting. No email service is connected yet. See the Setup tab.'),
-          svc('Automation', st && st.scheduled_sweep, 'Every five minutes the system prepares waiting licences and sends waiting emails.', 'The scheduled sweep is not running.')),
-        h('div', {class: 'card'}, h('h3', {style: 'margin-bottom:10px'}, 'Latest activity'),
-          table([{label: 'When', cell: function(r){ return when(r.at); }}, {label: 'Order', cell: function(r){ return r.orders ? r.orders.order_number : ''; }}, {label: 'What happened', cell: function(r){ return words(r.type); }}], ev, 'No activity yet. It will appear here as orders come in.')));
-      return s;
+        count('photographs', function(q){ return q.eq('status', 'published'); }), count('photographs', function(q){ return q.eq('status', 'draft'); }),
+        count('email_log', function(q){ return q.eq('status', 'failed'); }), count('customers'), count('licence_templates', function(q){ return q.eq('status', 'active'); }),
+        rows(sb.from('orders').select('status,total_cents,created_at').limit(2000)), api('setup-status').catch(function(){ return null; }),
+        rows(sb.from('order_events').select('at,type,orders(order_number)').order('at', {ascending: false}).limit(8)).catch(function(){ return []; }),
+        rows(sb.from('photographs').select(PHOTO_SELECT).order('created_at', {ascending: false}).limit(6)).catch(function(){ return []; })]);
+      var orders = c[5], st = c[6], sold = orders.filter(function(o){ return NOT_SALES.indexOf(o.status) < 0; }), open = orders.filter(function(o){ return OPEN_ORDERS.indexOf(o.status) > -1; }).length;
+      var month = new Date().toISOString().slice(0, 7), sales = sold.reduce(function(a, o){ return a + o.total_cents; }, 0), salesMonth = sold.filter(function(o){ return o.created_at.slice(0, 7) === month; }).reduce(function(a, o){ return a + o.total_cents; }, 0);
+      var todo = [];
+      function add(text, label, id, state){ todo.push(h('button', {type: 'button', onclick: function(){ go(id, state); }}, h('span', {class: 'row', style: 'flex-wrap:nowrap'}, h('i', {class: 'dot'}), h('span', null, text)), h('span', {class: 'go'}, label))); }
+      if (!c[0] && !c[1]) add('Add your first photograph. It appears on the website as soon as you publish it.', 'Add one', 'photos', {edit: 'new'});
+      if (c[1]) add(plural(c[1], 'photograph is', 'photographs are') + ' saved as a draft and not yet on the website.', 'Review', 'photos');
+      if (open) add(plural(open, 'order is', 'orders are') + ' paid and waiting to be printed or shipped.', 'See orders', 'orders');
+      if (c[2]) add(plural(c[2], 'email', 'emails') + ' could not be sent.', 'See emails', 'emails');
+      if (ref.settings.prices_are_placeholders) add('Prices are placeholders. Set the real ones before taking orders.', 'Set prices', 'prices');
+      if (c[4] < 2) add('The licence wording is a draft. A lawyer needs to approve it before it is used.', 'Read it', 'wording');
+      if (st && !(st.payments && st.payment_confirmation)) add('Payments are not connected, so buyers cannot check out yet.', 'Set up', 'setup');
+      if (st && !st.email) add('The email service is not connected, so order emails are not being sent.', 'Set up', 'setup');
+      function kpi(label, value, sub, id){ return h('button', {class: 'kpi', type: 'button', onclick: function(){ go(id); }}, h('span', {class: 'label'}, label), h('b', null, value), h('small', null, sub)); }
+      ctx.title('Home', new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'}));
+      ctx.actions(h('button', {class: 'btn wide', type: 'button', onclick: function(){ go('photos', {edit: 'new'}); }}, icon('plus'), 'Add a photograph'));
+      return h('div', {class: 'stack'},
+        h('div', {class: 'kpis'}, kpi('On the website', c[0], plural(c[1], 'draft', 'drafts'), 'photos'), kpi('Orders to fulfil', open, plural(sold.length, 'order', 'orders') + ' in total', 'orders'),
+          kpi('Sales this month', dollars(salesMonth), dollars(sales) + ' all time', 'orders'), kpi('Customers', c[3], 'people who have ordered', 'customers'),
+          h('div', {class: 'wide', style: 'display:contents'}, kpi('To do', todo.length, todo.length ? 'things need attention' : 'all clear', 'home'))),
+        h('div', {class: 'two'},
+          card(todo.length ? 'Needs your attention' : 'All clear', todo.length ? h('div', {class: 'todo'}, todo) : h('p', {class: 'empty'}, 'Nothing needs you right now.'), null, true),
+          card('Latest activity', c[7].length ? h('div', {class: 'feed'}, c[7].map(function(e){ return h('div', null, h('span', null, (e.orders ? e.orders.order_number + ' · ' : '') + words(e.type)), h('small', null, when(e.at))); })) : h('p', {class: 'empty'}, 'No activity yet. Orders, licences and shipments will show up here.'), null, true)),
+        c[8].length ? h('div', {class: 'wide'}, card('Recently added', h('div', {class: 'tiles', style: 'grid-template-columns:repeat(6,minmax(0,1fr))'}, c[8].map(function(p){ var a = previewOf(p);
+          return h('button', {class: 'tile', type: 'button', onclick: function(){ go('photos', {edit: p.id}); }}, a ? h('img', {src: previewUrl(a.path), alt: '', loading: 'lazy'}) : h('div', {class: 'ph'}), h('div', {class: 'meta'}, h('b', {style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, p.title), h('div', null, statusChip(p.status)))); })),
+          h('button', {class: 'btn ghost small', type: 'button', onclick: function(){ go('photos'); }}, 'See all'))) : null);
     },
-    Orders: async function(){
-      var data = await rows(sb.from('orders').select('id,order_number,status,total_cents,created_at,customers(full_name,email),order_items(title_snapshot,options_snapshot,quantity)').order('created_at', {ascending: false}).limit(100));
-      var s = section('Orders', 'Newest first.');
-      s.append(h('div', {class: 'card'}, table([
-        {label: 'Order', cell: function(r){ return [h('strong', null, r.order_number), h('small', null, day(r.created_at))]; }},
-        {label: 'Buyer', cell: function(r){ return r.customers ? [r.customers.full_name || '', h('small', null, r.customers.email)] : ''; }},
-        {label: 'Items', cell: function(r){ return (r.order_items || []).map(function(i){ return h('div', null, i.title_snapshot + (i.quantity > 1 ? ' × ' + i.quantity : ''), h('small', null, i.options_snapshot && i.options_snapshot.summary || '')); }); }},
-        {label: 'Status', cell: function(r){ return statusChip(r.status); }},
-        {label: 'Total', num: true, cell: function(r){ return money(r.total_cents); }}], data, 'No orders yet.')));
-      return s;
+    photos: async function(ctx, state){
+      await loadRef();
+      var data = await rows(sb.from('photographs').select(PHOTO_SELECT).order('created_at', {ascending: false}));
+      if (state && state.edit) { var hit = state.edit === 'new' ? null : data.filter(function(p){ return p.id === state.edit; })[0]; if (state.edit === 'new' || hit) return photoEditor(hit, ctx); }
+      var secName = {}; ref.sections.forEach(function(x){ secName[x.id] = x.name; });
+      function secs(p){ return (p.photograph_sections || []).map(function(x){ return secName[x.section_id]; }).filter(Boolean).join(', '); }
+      function nSizes(p){ return (p.photograph_prices || []).filter(function(x){ return x.active; }).length; }
+      function open(p){ go('photos', {edit: p.id}); }
+      async function setStatus(list, publish){
+        var okList = publish ? list.filter(function(p){ return nSizes(p) && previewOf(p); }) : list, skipped = list.length - okList.length;
+        if (okList.length) { var r = await sb.from('photographs').update(publish ? {status: 'published', published_at: new Date().toISOString()} : {status: 'draft'}).in('id', okList.map(function(p){ return p.id; })); if (r.error) return toast(r.error.message); }
+        toast((publish ? plural(okList.length, 'photograph', 'photographs') + ' published' : plural(okList.length, 'photograph', 'photographs') + ' taken off the website') + (skipped ? '. ' + skipped + ' skipped: no image or no sizes' : '')); go('photos');
+      }
+      ctx.title('Photographs', 'Published photographs are on the website. Drafts are only visible here.');
+      ctx.actions(h('button', {class: 'btn wide', type: 'button', onclick: function(){ go('photos', {edit: 'new'}); }}, icon('plus'), 'Add a photograph'));
+      function thumb(p){ var a = previewOf(p); return a ? h('img', {class: 'thumb', src: previewUrl(a.path), alt: '', loading: 'lazy'}) : h('div', {class: 'thumb'}); }
+      return h('div', {class: 'stack'},
+        dataView({rows: data, name: 'photographs', one: 'photograph', many: 'photographs', placeholder: 'Search by title, place or section', open: open,
+          search: function(p){ return [p.title, p.location, secs(p)].join(' '); },
+          filters: [{label: 'All'}, {label: 'On the website', test: function(p){ return p.status === 'published'; }}, {label: 'Drafts', test: function(p){ return p.status === 'draft'; }}],
+          bulk: [{label: 'Publish', run: function(l){ setStatus(l, true); }}, {label: 'Take off the website', run: function(l){ setStatus(l, false); }}],
+          cols: [{label: '', fit: true, cell: thumb}, {label: 'Title', val: function(p){ return p.title; }, cell: function(p){ return [p.title, h('small', {style: 'font-weight:400'}, p.location || '')]; }},
+            {label: 'Sections', val: secs, cell: function(p){ return secs(p) || h('span', {class: 'muted'}, 'None'); }}, {label: 'Sizes', num: true, val: nSizes},
+            {label: 'From', num: true, val: function(p){ return fromPrice(p) || 0; }, cell: function(p){ var f = fromPrice(p); return f ? dollars(f) : '—'; }},
+            {label: 'Signed edition', val: function(p){ return (p.editions || [])[0] ? p.editions[0].edition_size : 0; }, cell: function(p){ var e = (p.editions || [])[0]; return e ? 'Edition of ' + e.edition_size : '—'; }},
+            {label: 'Status', val: function(p){ return p.status; }, cell: function(p){ return statusChip(p.status); }}, {label: 'Added', val: function(p){ return p.created_at; }, cell: function(p){ return day(p.created_at); }}],
+          tile: function(p){ var a = previewOf(p), f = fromPrice(p); return [a ? h('img', {src: previewUrl(a.path), alt: '', loading: 'lazy'}) : h('div', {class: 'ph'}), h('div', {class: 'meta'}, h('b', null, p.title), h('small', null, [secs(p) || 'No section', f ? 'from ' + dollars(f) : 'no prices'].join(' · ')), h('div', null, statusChip(p.status)))]; },
+          card: function(p){ var f = fromPrice(p); return [thumb(p), h('div', {class: 'grow'}, h('b', null, p.title), h('small', null, [secs(p) || 'No section', f ? 'from ' + dollars(f) : 'no prices'].join(' · ')), h('div', null, statusChip(p.status)))]; },
+          empty: [h('h3', {style: 'color:var(--text);margin-bottom:6px'}, 'No photographs yet'), h('p', {style: 'margin-bottom:14px'}, 'Add one photograph at a time. Give it a title, pick its sizes and prices, then publish it to the website.'), h('button', {class: 'btn', type: 'button', onclick: function(){ go('photos', {edit: 'new'}); }}, icon('plus'), 'Add a photograph')]}),
+        data.length ? h('button', {class: 'fab narrow', type: 'button', 'aria-label': 'Add a photograph', onclick: function(){ go('photos', {edit: 'new'}); }}, icon('plus')) : null);
     },
-    Customers: async function(){
-      var data = await rows(sb.from('customers').select('id,full_name,email,created_at,orders(count)').order('created_at', {ascending: false}).limit(200));
-      var s = section('Customers');
-      s.append(h('div', {class: 'card'}, table([
-        {label: 'Name', cell: function(r){ return r.full_name || ''; }}, {label: 'Email', cell: function(r){ return r.email; }},
-        {label: 'Since', cell: function(r){ return day(r.created_at); }},
-        {label: 'Orders', num: true, cell: function(r){ return r.orders && r.orders[0] ? r.orders[0].count : 0; }}], data, 'No customers yet.')));
-      return s;
+    orders: async function(ctx){
+      var data = await rows(sb.from('orders').select(ORDER_SELECT).order('created_at', {ascending: false}).limit(500));
+      ctx.title('Orders', 'Every order, newest first');
+      function has(list){ return function(r){ return list.indexOf(r.status) > -1; }; }
+      return dataView({rows: data, name: 'orders', one: 'order', many: 'orders', placeholder: 'Search by order number, buyer or photograph', open: function(o){ openOrder(o, true); },
+        search: function(r){ return [r.order_number, r.customers && r.customers.full_name, r.customers && r.customers.email, (r.order_items || []).map(function(i){ return i.title_snapshot; }).join(' ')].join(' '); },
+        filters: [{label: 'All'}, {label: 'To fulfil', test: has(OPEN_ORDERS)}, {label: 'Shipped', test: has(['shipped', 'delivered'])}, {label: 'Not paid or cancelled', test: has(NOT_SALES)}],
+        cols: [{label: 'Order', val: function(r){ return r.order_number; }}, {label: 'Date', val: function(r){ return r.created_at; }, cell: function(r){ return day(r.created_at); }},
+          {label: 'Buyer', val: function(r){ return r.customers ? (r.customers.full_name || r.customers.email) : ''; }, cell: function(r){ return r.customers ? [r.customers.full_name || '', h('small', null, r.customers.email)] : ''; }},
+          {label: 'Items', val: function(r){ return (r.order_items || []).map(function(i){ return i.title_snapshot + (i.quantity > 1 ? ' x ' + i.quantity : ''); }).join('; '); }, cell: function(r){ return (r.order_items || []).map(itemLine); }},
+          {label: 'Tracking', val: function(r){ return (r.shipments || []).map(function(x){ return x.tracking_number; }).filter(Boolean).join(' '); }, cell: function(r){ var t = (r.shipments || []).filter(function(x){ return x.tracking_number; }); return t.length ? t.map(trackLink) : '—'; }},
+          {label: 'Status', val: function(r){ return r.status; }, cell: function(r){ return statusChip(r.status); }}, {label: 'Total', num: true, val: function(r){ return r.total_cents / 100; }, cell: function(r){ return money(r.total_cents); }}],
+        card: orderCard, empty: 'No orders yet. They will appear here as soon as someone buys a print.'});
     },
-    Licences: async function(){ return licenceList(section('Licences', 'One signed licence for every item sold. They cannot be reworded or deleted.'), true); },
-    Templates: async function(){
+    customers: async function(ctx){
+      var data = await rows(sb.from('customers').select('id,full_name,email,phone,marketing_opt_in,created_at,orders(id,order_number,status,total_cents,created_at)').order('created_at', {ascending: false}).limit(1000));
+      data.forEach(function(c){ c.sold = (c.orders || []).filter(function(o){ return NOT_SALES.indexOf(o.status) < 0; }); c.spent = c.sold.reduce(function(a, o){ return a + o.total_cents; }, 0); c.last = c.sold.map(function(o){ return o.created_at; }).sort().pop() || ''; });
+      async function open(c){
+        var notes = h('div', {class: 'stack'}), box = h('textarea', {placeholder: 'Add a private note about this customer', 'aria-label': 'Note'});
+        async function load(){ var n = await rows(sb.from('customer_notes').select('id,body,created_at').eq('customer_id', c.id).order('created_at', {ascending: false})).catch(function(){ return []; });
+          notes.replaceChildren.apply(notes, n.length ? n.map(function(x){ return h('div', null, h('div', {style: 'white-space:pre-wrap'}, x.body), h('small', null, when(x.created_at))); }) : [h('small', null, 'No notes yet.')]); }
+        var addBtn = h('button', {class: 'btn small', type: 'button', onclick: async function(){ var t = box.value.trim(); if (!t) return; addBtn.disabled = true;
+          var r = await sb.from('customer_notes').insert({customer_id: c.id, author_id: session.user.id, body: t}); addBtn.disabled = false;
+          if (r.error) toast(r.error.message); else { box.value = ''; load(); } }}, 'Save note');
+        openPanel(c.full_name || c.email, 'Customer since ' + day(c.created_at), h('div', {class: 'stack'},
+          h('div', {class: 'kpis', style: 'grid-template-columns:repeat(2,minmax(0,1fr))'}, h('div', {class: 'kpi'}, h('span', {class: 'label'}, 'Orders'), h('b', null, c.sold.length)), h('div', {class: 'kpi'}, h('span', {class: 'label'}, 'Spent'), h('b', null, dollars(c.spent)))),
+          card('Contact', kv([['Email', h('a', {href: 'mailto:' + c.email}, c.email)], ['Phone', c.phone], ['Marketing emails', c.marketing_opt_in ? 'Yes' : 'No']])),
+          card('Orders', (c.orders || []).length ? h('div', {class: 'stack'}, c.orders.map(function(o){ return h('div', {class: 'row between'}, h('span', null, o.order_number, h('small', {style: 'display:block'}, day(o.created_at))), h('span', {class: 'row'}, statusChip(o.status), h('b', null, money(o.total_cents)))); })) : h('small', null, 'No orders.')),
+          card('Notes', h('div', {class: 'stack'}, box, h('div', null, addBtn), notes))));
+        load();
+      }
+      ctx.title('Customers', 'Everyone who has placed an order');
+      return dataView({rows: data, name: 'customers', one: 'customer', many: 'customers', placeholder: 'Search by name or email', open: open,
+        search: function(c){ return [c.full_name, c.email, c.phone].join(' '); },
+        filters: [{label: 'All'}, {label: 'Repeat buyers', test: function(c){ return c.sold.length > 1; }}, {label: 'Wants emails', test: function(c){ return c.marketing_opt_in; }}],
+        cols: [{label: 'Name', val: function(c){ return c.full_name || c.email; }}, {label: 'Email', val: function(c){ return c.email; }}, {label: 'Phone', val: function(c){ return c.phone || ''; }},
+          {label: 'Orders', num: true, val: function(c){ return c.sold.length; }}, {label: 'Spent', num: true, val: function(c){ return c.spent / 100; }, cell: function(c){ return money(c.spent); }},
+          {label: 'Last order', val: function(c){ return c.last; }, cell: function(c){ return day(c.last) || '—'; }}, {label: 'Since', val: function(c){ return c.created_at; }, cell: function(c){ return day(c.created_at); }}],
+        card: function(c){ return [h('div', {class: 'grow'}, h('b', null, c.full_name || c.email), h('small', null, c.email)), h('div', {class: 'side-r'}, h('b', null, dollars(c.spent)), h('small', null, plural(c.sold.length, 'order', 'orders')))]; },
+        empty: 'No customers yet. People appear here when they place their first order.'});
+    },
+    licences: licenceView(true),
+    prices: async function(ctx){
+      await loadRef(true);
+      var out = h('div'), defaults = ref.settings.default_prices || {};
+      var dp = ref.sizes.map(function(z){ return {z: z, input: h('input', {type: 'number', min: '0', step: '1', inputmode: 'numeric', value: String(Math.round((defaults[z.label] || 0) / 100)), 'aria-label': 'Starting price for ' + z.label})}; });
+      var mats = ref.materials.map(function(m){ return {m: m, input: h('input', {type: 'number', min: '0.1', step: '0.05', inputmode: 'decimal', value: String(Number(m.price_multiplier)), 'aria-label': 'Multiplier for ' + m.name})}; });
+      var fr = ref.frames.map(function(f){ var by = {}; (f.frame_prices || []).forEach(function(x){ by[x.size_id] = x.price_cents; });
+        return {f: f, cells: ref.sizes.map(function(z){ return {z: z, input: h('input', {type: 'number', min: '0', step: '1', inputmode: 'numeric', value: String(Math.round((by[z.id] || 0) / 100)), 'aria-label': f.name + ' frame for ' + z.label})}; })}; });
+      var real = h('input', {type: 'checkbox', checked: !ref.settings.prices_are_placeholders});
+      var save = h('button', {class: 'btn', type: 'button', onclick: async function(){
+        save.disabled = true; out.replaceChildren();
+        try {
+          var d = {}; dp.forEach(function(x){ d[x.z.label] = Math.round(Number(x.input.value || 0) * 100); });
+          var r1 = await sb.from('settings').upsert([{key: 'default_prices', value: d}, {key: 'prices_are_placeholders', value: !real.checked}]); if (r1.error) throw new Error(r1.error.message);
+          for (var i = 0; i < mats.length; i++) { var r2 = await sb.from('materials').update({price_multiplier: Number(mats[i].input.value)}).eq('id', mats[i].m.id); if (r2.error) throw new Error(r2.error.message); }
+          var fp = []; fr.forEach(function(x){ x.cells.forEach(function(c){ fp.push({frame_id: x.f.id, size_id: c.z.id, price_cents: Math.round(Number(c.input.value || 0) * 100)}); }); });
+          var r3 = await sb.from('frame_prices').upsert(fp); if (r3.error) throw new Error(r3.error.message);
+          await loadRef(true); toast('Prices saved'); go('prices');
+        } catch (e) { out.replaceChildren(fail(e)); }
+        save.disabled = false;
+      }}, 'Save prices');
+      ctx.title('Prices and options', 'Starting prices, papers and frames');
+      return h('div', {class: 'stack'},
+        ref.settings.prices_are_placeholders ? h('p', {class: 'msg'}, 'These are placeholder prices so the store can be shown. The website says so beside every price.') : null,
+        h('div', {class: 'two'},
+          card('Starting price for each size', h('div', {class: 'stack'}, h('small', null, 'An unframed print on standard paper. Each new photograph starts from these. Photographs already added keep the prices you gave them.'),
+            simpleTable([{label: 'Size', cell: function(x){ return x.z.label; }}, {label: 'Price', cell: function(x){ return h('div', {class: 'money', style: 'max-width:120px'}, x.input); }}], dp))),
+          card('Paper and material', h('div', {class: 'stack'}, h('small', null, 'The print price is multiplied by this. 1 means no extra, 1.5 means half as much again.'),
+            simpleTable([{label: 'Material', cell: function(x){ return x.m.name; }}, {label: 'Multiplier', cell: function(x){ return x.input; }}], mats)))),
+        card('Frames', h('div', {class: 'stack'}, h('small', null, 'Added to the print price, in dollars. A frame left at 0 is not offered in that size.'),
+          simpleTable([{label: 'Size', cell: function(i){ return ref.sizes[i].label; }}].concat(fr.map(function(x){ return {label: x.f.name, cell: function(i){ return x.cells[i].input; }}; })), ref.sizes.map(function(_, i){ return i; })))),
+        out, h('div', {class: 'savebar'}, save, h('label', {class: 'check'}, real, 'These are our real prices')));
+    },
+    wording: async function(ctx){
       var tpls = await rows(sb.from('licence_templates').select('*').order('key').order('version', {ascending: false}));
-      var s = section('Templates', 'The licence wording buyers agree to, and the emails they receive.');
-      tpls.forEach(function(t){
-        var agree = h('input', {type: 'checkbox', id: 'ok-' + t.id}), out = h('div');
-        var act = h('button', {class: 'btn small', disabled: true, onclick: async function(){
+      ctx.title('Licence wording', 'The written terms a buyer agrees to and receives with every print');
+      return h('div', {class: 'stack'}, tpls.map(function(t){
+        var agree = h('input', {type: 'checkbox'}), out = h('div');
+        var act = h('button', {class: 'btn', type: 'button', disabled: true, onclick: async function(){
           act.disabled = true;
           var r = await sb.from('licence_templates').update({status: 'retired'}).eq('key', t.key).eq('status', 'active');
           if (!r.error) r = await sb.from('licence_templates').update({status: 'active'}).eq('id', t.id);
-          if (r.error) { out.replaceChildren(fail(r.error)); act.disabled = false; } else render();
+          if (r.error) { out.replaceChildren(fail(r.error)); act.disabled = false; } else { toast('This wording is now in use'); go('wording'); }
         }}, 'Put this wording into use');
         agree.addEventListener('change', function(){ act.disabled = !agree.checked; });
-        s.append(h('div', {class: 'card stack'},
-          h('div', {class: 'row between'}, h('div', null, h('span', {class: 'mono'}, words(t.key) + ' · version ' + t.version), h('h3', {style: 'margin-top:4px'}, t.title)), statusChip(t.status)),
-          h('pre', {class: 'doc'}, t.body),
+        return card(t.title, h('div', {class: 'stack'}, h('small', null, words(t.key) + ', version ' + t.version), h('pre', {class: 'doc', tabindex: '0'}, t.body),
           t.status === 'draft' ? h('div', {class: 'stack'},
             h('p', {class: 'msg'}, 'This wording is a draft and is not in use. No licence is issued from it until you put it into use. Have a lawyer review it first.'),
-            h('label', {class: 'row', for: 'ok-' + t.id}, agree, 'A lawyer has reviewed and approved this wording.'), h('div', null, act), out) : null));
-      });
-      var frame = h('iframe', {class: 'mail', title: 'Email preview', sandbox: ''}), subj = h('p', {class: 'note'});
-      var pick = h('select', {onchange: function(){ load(pick.value); }}, ['order_confirmation', 'licence_issued', 'order_shipped', 'order_delivered', 'delivery_problem'].map(function(t){ return h('option', {value: t}, words(t)); }));
-      async function load(t){ try { var m = await api('email-preview?template=' + t); frame.srcdoc = m.html; subj.textContent = 'Subject line: ' + m.subject; } catch (e) { subj.textContent = e.message; } }
-      s.append(h('div', {class: 'card stack'}, h('div', {class: 'row between'}, h('h3', null, 'Customer emails'), h('label', {class: 'row'}, h('span', {class: 'mono'}, 'Show'), pick)), subj, frame));
-      load(pick.value);
-      return s;
+            h('label', {class: 'row', style: 'flex-wrap:nowrap'}, agree, 'A lawyer has reviewed and approved this wording.'), h('div', null, act), out) : null), statusChip(t.status));
+      }));
     },
-    Emails: async function(){
-      var data = await rows(sb.from('email_log').select('id,template,to_email,status,error,created_at,sent_at,orders(order_number)').order('created_at', {ascending: false}).limit(100));
+    emails: async function(ctx){
+      var data = await rows(sb.from('email_log').select('id,template,to_email,status,error,created_at,sent_at,orders(order_number)').order('created_at', {ascending: false}).limit(300));
       var out = h('div');
-      var go = h('button', {class: 'btn small', onclick: async function(){ go.disabled = true; try { var r = await api('sweep', 'POST'); out.replaceChildren(h('p', {class: 'msg ok'}, 'Licences prepared: ' + r.licences.issued.length + '. ' + (r.emails.skipped || ('Emails sent: ' + r.emails.sent + '.')))); } catch (e) { out.replaceChildren(fail(e)); } go.disabled = false; }}, 'Process waiting items now');
-      var s = section('Emails', 'Every email the system has queued or sent to a customer.');
-      s.append(h('div', {class: 'card stack'}, h('div', {class: 'row'}, go), out, table([
-        {label: 'Queued', cell: function(r){ return when(r.created_at); }}, {label: 'Order', cell: function(r){ return r.orders ? r.orders.order_number : ''; }},
-        {label: 'Email', cell: function(r){ return [words(r.template), h('small', null, r.to_email)]; }},
-        {label: 'Status', cell: function(r){ return [statusChip(r.status), r.error ? h('small', null, r.error) : null]; }}], data, 'No emails yet.')));
-      return s;
+      var goBtn = h('button', {class: 'btn ghost', type: 'button', onclick: async function(){ goBtn.disabled = true; try { var r = await api('sweep', 'POST'); out.replaceChildren(h('p', {class: 'msg ok'}, 'Licences prepared: ' + r.licences.issued.length + '. ' + (r.emails.skipped || ('Emails sent: ' + r.emails.sent + '.')))); } catch (e) { out.replaceChildren(fail(e)); } goBtn.disabled = false; }}, 'Send waiting emails now');
+      var frame = h('iframe', {class: 'mail', title: 'Email preview', sandbox: ''}), subj = h('small', null, '');
+      var pick = h('select', {style: 'width:auto', 'aria-label': 'Email to preview', onchange: function(){ load(pick.value); }}, ['order_confirmation', 'licence_issued', 'order_shipped', 'order_delivered', 'delivery_problem'].map(function(t){ return h('option', {value: t}, words(t)); }));
+      async function load(t){ try { var m = await api('email-preview?template=' + t); frame.srcdoc = m.html; subj.textContent = 'Subject line: ' + m.subject; } catch (e) { subj.textContent = e.message; } }
+      load(pick.value);
+      ctx.title('Emails', 'What has been sent to buyers, and what each email looks like');
+      ctx.actions(goBtn);
+      return h('div', {class: 'stack'}, out,
+        dataView({rows: data, name: 'emails', one: 'email', many: 'emails', placeholder: 'Search by address or order',
+          search: function(r){ return [r.to_email, r.template, r.orders && r.orders.order_number].join(' '); },
+          filters: [{label: 'All'}, {label: 'Waiting', test: function(r){ return r.status === 'queued' || r.status === 'pending'; }}, {label: 'Failed', test: function(r){ return r.status === 'failed' || r.status === 'bounced'; }}],
+          cols: [{label: 'Queued', val: function(r){ return r.created_at; }, cell: function(r){ return when(r.created_at); }}, {label: 'Email', val: function(r){ return words(r.template); }}, {label: 'To', val: function(r){ return r.to_email; }},
+            {label: 'Order', val: function(r){ return r.orders ? r.orders.order_number : ''; }}, {label: 'Status', val: function(r){ return r.status; }, cell: function(r){ return [statusChip(r.status), r.error ? h('small', null, r.error) : null]; }}],
+          card: function(r){ return [h('div', {class: 'grow'}, h('b', null, words(r.template)), h('small', null, r.to_email), h('small', null, when(r.created_at))), statusChip(r.status)]; },
+          empty: 'No emails yet. Each order sends a confirmation, a licence, and shipping updates.'}),
+        card('What buyers receive', h('div', {class: 'stack'}, subj, frame), pick));
     },
-    Setup: async function(){
+    setup: async function(ctx){
       var st = await api('setup-status').catch(function(){ return {}; });
       var hook = URL_ + '/functions/v1/api/stripe-webhook';
-      function block(title, on, steps){ return h('div', {class: 'card stack'}, h('div', {class: 'row between'}, h('h3', null, title), chip(on ? 'done' : 'to do', on ? 'ok' : 'warn')), h('ol', {class: 'steps'}, steps.map(function(x){ return h('li', null, x); }))); }
-      var s = section('Setup', 'What still needs connecting. Keys are entered in the Supabase dashboard under Edge Functions, Secrets. Never paste a key into a chat or an email.');
-      s.append(
+      function block(title, on, steps){ return card(title, h('ol', {class: 'steps'}, steps.map(function(x){ return h('li', null, x); })), chip(on ? 'Done' : 'To do', on ? 'ok' : 'warn')); }
+      ctx.title('Setup', 'What still needs connecting');
+      return h('div', {class: 'stack'},
+        h('p', {class: 'msg'}, 'Keys are entered in the Supabase dashboard under Edge Functions, Secrets. Never paste a key into a chat or an email.'),
         block('Take payments with Stripe', st.payments && st.payment_confirmation, [
           ['Create a Stripe account and stay in ', h('b', null, 'test mode'), ' for now.'],
           ['Add a secret named ', h('code', null, 'STRIPE_SECRET_KEY'), ' with your Stripe secret key.'],
-          ['In Stripe, add a webhook endpoint pointing to ', h('code', null, hook), ' for the event ', h('code', null, 'checkout.session.completed'), ' and the other checkout session events.'],
+          ['In Stripe, add a webhook endpoint pointing to ', h('code', null, hook), ' for the checkout session events.'],
           ['Add a secret named ', h('code', null, 'STRIPE_WEBHOOK_SECRET'), ' with that endpoint’s signing secret.']]),
         block('Send customer emails', st.email, [
-          ['Create an account with the email service Resend and verify your sending domain.'],
-          ['Add a secret named ', h('code', null, 'RESEND_API_KEY'), '.'],
-          ['Add a secret named ', h('code', null, 'EMAIL_FROM'), ', for example ', h('code', null, 'White Light Photo Works <orders@yourdomain.com>'), '.']]),
+          ['Add a secret named ', h('code', null, 'RESEND_API_KEY'), ' with your Resend key.'],
+          ['Add a secret named ', h('code', null, 'EMAIL_FROM'), ', for example ', h('code', null, 'White Light Photo Works <hello@mail.whitelightphotoworks.com>'), '.']]),
         block('Point links at the right address', true, [
           ['Emails and payment pages currently link back to ', h('code', null, st.site_url || ''), '.'],
-          ['To change it, add a secret named ', h('code', null, 'SITE_URL'), '.']]),
-        block('Licence wording', false, [['Have a lawyer review the two draft licences, then put them into use from the Templates tab.']]));
-      return s;
-    }
-  };
-
-  async function licenceList(s, all){
-    var data = await rows(sb.from('licence_grants').select('id,licence_number,title,status,issued_at,created_at,orders(order_number),customers(full_name,email)').order('created_at', {ascending: false}).limit(200));
-    var out = h('div');
-    s.append(out, h('div', {class: 'card'}, table([
-      {label: 'Licence', cell: function(r){ return [h('strong', null, r.licence_number), h('small', null, r.title)]; }},
-      {label: 'Order', cell: function(r){ return r.orders ? r.orders.order_number : ''; }},
-      all ? {label: 'Buyer', cell: function(r){ return r.customers ? [r.customers.full_name || '', h('small', null, r.customers.email)] : ''; }} : null,
-      {label: 'Status', cell: function(r){ return [statusChip(r.status === 'pending' ? 'being prepared' : r.status), h('small', null, day(r.issued_at))]; }},
-      {label: '', cell: function(r){ return r.status !== 'issued' ? '' : h('button', {class: 'btn ghost small', onclick: async function(e){ var b = e.currentTarget; b.disabled = true;
-        try { var l = await api('licence-link?id=' + r.id); window.open(l.url, '_blank', 'noopener'); out.replaceChildren(h('p', {class: 'msg ok'}, ['Your document is ready. ', h('a', {href: l.url, target: '_blank', rel: 'noopener'}, 'Open ' + r.licence_number), '. This link works for five minutes.'])); }
-        catch (err) { out.replaceChildren(fail(err)); } b.disabled = false; }}, 'Download'); }}].filter(Boolean), data, all ? 'No licences yet.' : 'You have no licences yet. One is issued for every print you buy.')));
-    return s;
-  }
-
-  // ---------- studio ----------
-  var studioTabs = {
-    'Print queue': async function(){
+          ['To change it, add a secret named ', h('code', null, 'SITE_URL'), '.']]));
+    },
+    // ----- studio -----
+    queue: async function(ctx){
       var r = await sb.rpc('studio_queue'); if (r.error) throw new Error(r.error.message);
       var next = {queued: ['accepted', 'Accept'], accepted: ['printing', 'Start printing'], printing: ['printed', 'Mark printed']};
-      var out = h('div');
-      var s = section('Print queue', 'Jobs for your studio. You see what to print, never who bought it.');
-      s.append(h('p', {class: 'msg'}, 'These steps are a working model. The final workflow will be agreed with the studio.'), out, h('div', {class: 'card'}, table([
-        {label: 'Order', cell: function(j){ return h('strong', null, j.order_number); }},
-        {label: 'Print', cell: function(j){ return [j.title + (j.quantity > 1 ? ' × ' + j.quantity : ''), h('small', null, [j.size_label, j.material, j.frame || 'Unframed', j.edition_number ? 'Edition ' + j.edition_number + ' of ' + j.edition_size : null].filter(Boolean).join(', '))]; }},
-        {label: 'Status', cell: function(j){ return statusChip(j.status); }},
-        {label: '', cell: function(j){ var step = j.status === 'printed' ? [j.signing_route === 'none' ? 'packed' : 'awaiting_signature', j.signing_route === 'none' ? 'Mark packed' : 'Send for signing'] : next[j.status];
-          return !step ? '' : h('button', {class: 'btn small', onclick: async function(e){ e.currentTarget.disabled = true; var u = await sb.from('print_jobs').update({status: step[0]}).eq('id', j.print_job_id); if (u.error) out.replaceChildren(fail(u.error)); else render(); }}, step[1]); }}], r.data, 'No jobs waiting.')));
-      return s;
+      function spec(j){ return [j.size_label, j.material, j.frame || 'Unframed', j.edition_number ? 'Edition ' + j.edition_number + ' of ' + j.edition_size : null].filter(Boolean).join(', '); }
+      function act(j){ var step = j.status === 'printed' ? [j.signing_route === 'none' ? 'packed' : 'awaiting_signature', j.signing_route === 'none' ? 'Mark packed' : 'Send for signing'] : next[j.status];
+        return !step ? null : h('button', {class: 'btn small', type: 'button', onclick: async function(e){ e.currentTarget.disabled = true; var u = await sb.from('print_jobs').update({status: step[0]}).eq('id', j.print_job_id); if (u.error) toast(u.error.message); else go('queue'); }}, step[1]); }
+      ctx.title('Print queue', 'Jobs for your studio. You see what to print, never who bought it.');
+      return h('div', {class: 'stack'}, h('p', {class: 'msg'}, 'These steps are a working model. The final workflow will be agreed with the studio.'),
+        dataView({rows: (r.data || []).map(function(j){ j.id = j.print_job_id; return j; }), name: 'print-queue', one: 'job', many: 'jobs', placeholder: 'Search by order or title',
+          search: function(j){ return [j.order_number, j.title, spec(j)].join(' '); },
+          filters: [{label: 'All'}, {label: 'New', test: function(j){ return j.status === 'queued'; }}, {label: 'In progress', test: function(j){ return j.status === 'accepted' || j.status === 'printing'; }}],
+          cols: [{label: 'Order', val: function(j){ return j.order_number; }}, {label: 'Print', val: function(j){ return j.title; }, cell: function(j){ return j.title + (j.quantity > 1 ? ' × ' + j.quantity : ''); }}, {label: 'Specification', val: spec},
+            {label: 'Status', val: function(j){ return j.status; }, cell: function(j){ return statusChip(j.status); }}, {label: '', fit: true, cell: act}],
+          card: function(j){ return [h('div', {class: 'grow'}, h('b', null, j.title + (j.quantity > 1 ? ' × ' + j.quantity : '')), h('small', null, spec(j)), h('small', null, 'Order ' + j.order_number)), h('div', {class: 'side-r'}, statusChip(j.status), act(j))]; },
+          empty: 'No jobs waiting.'}));
+    },
+    // ----- buyer -----
+    myorders: async function(ctx){
+      var data = await rows(sb.from('orders').select(ORDER_SELECT).order('created_at', {ascending: false}));
+      var paid = new URLSearchParams(location.search).get('paid');
+      ctx.title('My orders', 'Orders placed with this email address');
+      return h('div', {class: 'stack'}, paid ? h('p', {class: 'msg ok'}, 'Thank you. Order ' + paid + ' is confirmed. Your licence will arrive by email shortly.') : null,
+        dataView({rows: data, one: 'order', many: 'orders', open: function(o){ openOrder(o, false); },
+          cols: [{label: 'Order', val: function(r){ return r.order_number; }}, {label: 'Date', val: function(r){ return r.created_at; }, cell: function(r){ return day(r.created_at); }},
+            {label: 'Items', cell: function(r){ return (r.order_items || []).map(itemLine); }},
+            {label: 'Tracking', cell: function(r){ var t = (r.shipments || []).filter(function(x){ return x.tracking_number; }); return t.length ? t.map(trackLink) : '—'; }},
+            {label: 'Status', val: function(r){ return r.status; }, cell: function(r){ return statusChip(r.status); }}, {label: 'Total', num: true, val: function(r){ return r.total_cents; }, cell: function(r){ return money(r.total_cents); }}],
+          card: function(r){ var c = r.customers; r.customers = null; var k = orderCard(r); r.customers = c; return k; },
+          empty: ['You have no orders yet. ', h('a', {href: '../collection/'}, 'Browse the collection'), '.']}));
+    },
+    mylicences: licenceView(false),
+    // ----- phone only: everything that does not fit on the tab bar -----
+    more: async function(ctx){
+      ctx.title(role === 'owner' ? 'More' : 'Account', session.user.email);
+      var rest = menuFor().filter(function(m){ return !m.tab; });
+      return h('div', {class: 'stack'},
+        rest.length ? h('div', {class: 'card flush menu'}, rest.map(function(m){ return h('button', {type: 'button', onclick: function(){ go(m.id); }}, icon(m.icon), m.label, badges[m.id] ? h('span', {class: 'badge'}, badges[m.id]) : null); })) : null,
+        h('div', {class: 'card flush menu'}, h('a', {href: '../'}, icon('out'), 'View the website'), h('button', {type: 'button', onclick: function(){ sb.auth.signOut(); }}, icon('exit'), 'Sign out')),
+        h('small', {style: 'text-align:center'}, 'Signed in as ' + session.user.email + '. Open this on a computer for bulk actions, exports and price previews.'));
     }
   };
 
-  // ---------- buyer ----------
-  var buyerTabs = {
-    'My orders': async function(){
-      var data = await rows(sb.from('orders').select('id,order_number,status,total_cents,created_at,order_items(title_snapshot,options_snapshot,quantity),shipments(carrier,tracking_number,tracking_url,status)').order('created_at', {ascending: false}));
-      var s = section('My orders');
-      var paid = new URLSearchParams(location.search).get('paid');
-      if (paid) s.append(h('p', {class: 'msg ok'}, 'Thank you. Order ' + paid + ' is confirmed. Your licence will arrive by email shortly.'));
-      s.append(h('div', {class: 'card'}, table([
-        {label: 'Order', cell: function(r){ return [h('strong', null, r.order_number), h('small', null, day(r.created_at))]; }},
-        {label: 'Items', cell: function(r){ return (r.order_items || []).map(function(i){ return h('div', null, i.title_snapshot, h('small', null, i.options_snapshot && i.options_snapshot.summary || '')); }); }},
-        {label: 'Status', cell: function(r){ return statusChip(r.status); }},
-        {label: 'Tracking', cell: function(r){ return (r.shipments || []).filter(function(x){ return x.tracking_number; }).map(function(x){ return /^https:\/\//.test(x.tracking_url || '') ? h('a', {href: x.tracking_url, target: '_blank', rel: 'noopener'}, x.tracking_number) : h('span', null, x.tracking_number); }); }},
-        {label: 'Total', num: true, cell: function(r){ return money(r.total_cents); }}], data, 'You have no orders yet. Orders placed with this email address appear here.')));
-      return s;
-    },
-    'My licences': async function(){ return licenceList(section('My licences', 'What you purchased and how each image may be used. Download them at any time.'), false); }
+  // ---------- navigation ----------
+  // tab: shown on the phone's bottom bar. Everything is in the desktop sidebar.
+  var MENUS = {
+    owner: [{id: 'home', label: 'Home', icon: 'home', tab: 1}, {id: 'photos', label: 'Photographs', short: 'Photos', icon: 'image', tab: 1}, {id: 'orders', label: 'Orders', icon: 'box', tab: 1}, {id: 'customers', label: 'Customers', icon: 'users', tab: 1},
+      {id: 'licences', label: 'Licences', icon: 'doc'}, {id: 'prices', label: 'Prices and options', icon: 'tag', group: 'Settings'}, {id: 'wording', label: 'Licence wording', icon: 'doc', group: 'Settings'},
+      {id: 'emails', label: 'Emails', icon: 'mail', group: 'Settings'}, {id: 'setup', label: 'Setup', icon: 'check', group: 'Settings'}],
+    studio: [{id: 'queue', label: 'Print queue', short: 'Queue', icon: 'printer', tab: 1}],
+    customer: [{id: 'myorders', label: 'My orders', short: 'Orders', icon: 'box', tab: 1}, {id: 'mylicences', label: 'My licences', short: 'Licences', icon: 'doc', tab: 1}]
   };
-
-  // ---------- shell ----------
-  async function render(){
-    var set = role === 'owner' ? ownerTabs : role === 'studio' ? studioTabs : buyerTabs;
-    var names = Object.keys(set);
-    if (names.indexOf(tab) < 0) tab = names[0];
-    var body = h('div', null, h('p', {class: 'empty'}, 'Loading…'));
-    show(h('div', null, h('nav', {class: 'tabs', role: 'tablist'}, names.map(function(n){ return h('button', {role: 'tab', 'aria-selected': String(n === tab), onclick: function(){ tab = n; render(); }}, n); })), body));
-    try { body.replaceChildren(await set[tab]()); } catch (e) { body.replaceChildren(fail(e)); }
+  function menuFor(){ return MENUS[role] || MENUS.customer; }
+  var badges = {}, shell = null;
+  async function loadBadges(){
+    if (role !== 'owner') return;
+    var c = await Promise.all([count('photographs', function(q){ return q.eq('status', 'draft'); }), count('orders', function(q){ return q.in('status', OPEN_ORDERS); }), count('email_log', function(q){ return q.eq('status', 'failed'); })]);
+    badges = {photos: c[0], orders: c[1], emails: c[2]}; drawNav();
   }
+  function navButton(m, short){ return h('button', {type: 'button', 'aria-current': m.id === page || (m.id === 'more' && !menuFor().some(function(x){ return x.tab && x.id === page; })) ? 'page' : null, onclick: function(){ go(m.id); }}, icon(m.icon), short ? (m.short || m.label) : m.label, badges[m.id] ? h('span', {class: 'badge'}, badges[m.id]) : null); }
+  function drawNav(){
+    if (!shell) return;
+    var group = null, kids = [];
+    menuFor().forEach(function(m){ if ((m.group || null) !== group) { group = m.group || null; if (group) kids.push(h('div', {class: 'label'}, group)); } kids.push(navButton(m)); });
+    shell.nav.replaceChildren.apply(shell.nav, kids);
+    var tabs = menuFor().filter(function(m){ return m.tab; }).concat([{id: 'more', label: role === 'owner' ? 'More' : 'Account', icon: 'more'}]);
+    shell.tabbar.replaceChildren.apply(shell.tabbar, tabs.map(function(m){ return navButton(m, true); }));
+  }
+  function buildShell(){
+    var nav = h('nav', {class: 'nav', 'aria-label': 'Sections'}), tabbar = h('nav', {class: 'tabbar', 'aria-label': 'Sections'});
+    var titleEl = h('h1'), subEl = h('small', {class: 'wide'}), acts = h('div', {class: 'acts'}), content = h('main', {class: 'content'});
+    shell = {nav: nav, tabbar: tabbar, titleEl: titleEl, subEl: subEl, acts: acts, content: content};
+    show(h('div', {class: 'app'},
+      h('aside', {class: 'side'}, h('a', {class: 'brand', href: '../'}, h('i', null, 'WL'), h('span', null, 'White Light', h('small', null, role === 'owner' ? 'Management' : role === 'studio' ? 'Studio' : 'Your account'))), nav,
+        h('div', {class: 'foot'}, h('a', {class: 'link', href: '../', target: '_blank', rel: 'noopener'}, icon('out'), 'View the website'),
+          h('div', {class: 'me'}, h('b', {title: session.user.email}, session.user.email), h('small', null, role === 'customer' ? 'Buyer' : words(role))),
+          h('div', {class: 'nav'}, h('button', {type: 'button', onclick: function(){ sb.auth.signOut(); }}, icon('exit'), 'Sign out')))),
+      h('div', {class: 'main'}, h('header', {class: 'top'}, h('div', {class: 't'}, titleEl, subEl), acts), content), tabbar));
+  }
+  var drawId = 0;
+  async function draw(){
+    var mine = ++drawId, ids = menuFor().map(function(m){ return m.id; }).concat(['more']);
+    if (ids.indexOf(page) < 0 || (page === 'more' && isWide())) { page = ids[0]; pageState = null; }
+    closePanel(); drawNav();
+    var m = menuFor().filter(function(x){ return x.id === page; })[0];
+    shell.titleEl.textContent = m ? m.label : ''; shell.subEl.textContent = ''; shell.acts.replaceChildren();
+    shell.content.replaceChildren(h('p', {class: 'empty'}, 'Loading…'));
+    var ctx = {title: function(t, s){ if (mine !== drawId) return; shell.titleEl.textContent = t; shell.subEl.textContent = s || ''; document.title = t + ' · White Light Portal'; }, actions: function(){ if (mine === drawId) shell.acts.replaceChildren.apply(shell.acts, arguments); }};
+    try { var node = await pages[page](ctx, pageState); if (mine === drawId) shell.content.replaceChildren(node); }
+    catch (e) { if (mine === drawId) shell.content.replaceChildren(fail(e)); }
+  }
+  function go(id, state){
+    page = id; pageState = state || null;
+    var hash = '#' + id + (state && state.edit ? '/' + state.edit : '');
+    if (location.hash !== hash) history.pushState(null, '', location.pathname + location.search + hash);
+    window.scrollTo(0, 0); draw(); loadBadges();
+  }
+  function readHash(){ var p = location.hash.slice(1).split('/'); page = p[0] || null; pageState = p[1] ? {edit: p[1]} : null; }
+  window.addEventListener('popstate', function(){ if (session) { readHash(); draw(); } });
+  wideQuery.addEventListener('change', function(){ if (session && !(pageState && pageState.edit)) draw(); });
+
   async function start(s){
     session = s;
-    if (!session) { role = null; return signInView(); }
+    if (!session) { role = null; shell = null; closePanel(); return signInView(); }
     var r = await sb.rpc('my_role');
-    role = r.data || 'customer';
-    who.replaceChildren(h('b', null, session.user.email), chip(role === 'customer' ? 'buyer' : role, role === 'owner' ? 'ok' : null),
-      h('button', {class: 'btn ghost small', onclick: async function(){ await sb.auth.signOut(); }}, 'Sign out'));
-    render();
+    role = r.data || 'customer'; if (!MENUS[role]) role = 'customer';
+    readHash(); buildShell(); draw(); loadBadges();
   }
   var lastUser = undefined;
   sb.auth.onAuthStateChange(function(event, s){
