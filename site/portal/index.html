@@ -596,7 +596,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;overflow-wrap:any
   var NOT_SALES = ['pending_payment', 'cancelled', 'refunded'], OPEN_ORDERS = ['paid', 'in_production', 'partially_shipped'];
   function shipTo(a){ if (!a) return ''; return [a.name, a.line1, a.line2, [a.city, a.region, a.postal_code].filter(Boolean).join(', '), a.country].filter(Boolean).join('\n'); }
   var ORDER_SELECT = 'id,order_number,status,subtotal_cents,shipping_cents,tax_cents,total_cents,created_at,paid_at,ship_to,customers(id,full_name,email),order_items(title_snapshot,options_snapshot,quantity,unit_price_cents),shipments(carrier,tracking_number,tracking_url,status),licence_grants(id,licence_number,status)';
-  function itemLine(i){ return h('div', null, i.title_snapshot + (i.quantity > 1 ? ' × ' + i.quantity : ''), h('small', null, i.options_snapshot && i.options_snapshot.summary || '')); }
+  function itemLine(i){ return h('div', null, i.title_snapshot + (i.quantity > 1 ? ' × ' + i.quantity : ''), h('small', {style: 'display:block'}, i.options_snapshot && i.options_snapshot.summary || '')); }
   function trackLink(x){ return /^https:\/\//.test(x.tracking_url || '') ? h('a', {href: x.tracking_url, target: '_blank', rel: 'noopener'}, x.tracking_number) : h('span', null, x.tracking_number); }
   async function openOrder(o, staff){
     var body = h('div', {class: 'stack'},
