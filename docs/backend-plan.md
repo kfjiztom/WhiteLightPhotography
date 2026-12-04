@@ -80,7 +80,7 @@ Limits to be honest about:
 
 ## What is built
 
-- `supabase/migrations/20261204000001_core.sql`: 33 tables covering catalog, prices, editions, customers, orders, studio jobs, shipments, tracking, issues, email log and image provenance. Includes the access rules for all four roles and the automation that runs when an order is paid or a parcel is scanned.
+- `supabase/migrations/20261204000001_core.sql`: 34 tables covering catalog, prices, editions, customers, orders, studio jobs, shipments, tracking, issues, email log and image provenance. Includes the access rules for all four roles and the automation that runs when an order is paid or a parcel is scanned.
 - `supabase/migrations/20261204000002_storage.sql`: the six file buckets and their access rules.
 - `supabase/tests/smoke.sql`: a test that runs the schema as each role.
 
