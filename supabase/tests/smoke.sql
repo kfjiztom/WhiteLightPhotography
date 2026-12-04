@@ -9,6 +9,9 @@ do $$ begin
   if not exists (select from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
 end $$;
 create schema auth;
+create schema extensions;
+grant usage on schema extensions to anon, authenticated;
+set search_path = public, extensions;
 create table auth.users (id uuid primary key);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -18,8 +21,13 @@ alter default privileges in schema public grant all on sequences to anon, authen
 alter default privileges in schema public grant execute on functions to anon, authenticated;
 grant usage on schema public to anon, authenticated;
 
-\i supabase/migrations/20261204000001_core.sql
-\i supabase/migrations/20261204000003_licences.sql
+\i supabase/migrations/20261204070911_core_1_people_catalog.sql
+\i supabase/migrations/20261204070941_core_2_editions_orders_images.sql
+\i supabase/migrations/20261204071026_core_3_fulfilment_automation.sql
+\i supabase/migrations/20261204071100_core_4_views_access.sql
+\i supabase/migrations/20261204071142_licences.sql
+\i supabase/migrations/20261204071225_licence_draft_templates.sql
+\i supabase/migrations/20261204071424_lock_down_internal_functions.sql
 
 -- ------------------------------------------------------------------ seed
 insert into auth.users values
@@ -280,7 +288,7 @@ begin
   assert (select count(*) from customers) = 0, 'visitors see no customers';
   assert (select count(*) from orders) = 0, 'visitors see no orders';
   assert (select count(*) from edition_prints) = 0, 'visitors do not see who owns what';
-  assert (select sold = 1 and available = 2 from edition_availability), 'public edition counts wrong';
+  assert (select sold = 1 and available = 2 from edition_availability()), 'public edition counts wrong';
   assert (select count(*) from settings) = 0, 'visitors see no settings';
   assert (select count(*) from licence_templates) = 2, 'visitors can read the terms on offer before buying';
   assert (select count(*) from licence_grants) = 0, 'visitors see no licences';

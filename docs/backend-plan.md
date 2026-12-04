@@ -126,10 +126,21 @@ marks a reviewed version as active. Governing law is left blank for counsel to f
 
 ## What is built
 
-- `supabase/migrations/20261204000001_core.sql`: 34 tables covering catalog, prices, editions, customers, orders, studio jobs, shipments, tracking, issues, email log and image provenance. Includes the access rules for all four roles and the automation that runs when an order is paid or a parcel is scanned.
-- `supabase/migrations/20261204000002_storage.sql`: the seven file buckets and their access rules.
-- `supabase/migrations/20261204000003_licences.sql`: licence templates, the buyer's agreement record, the licence issued for each item, and the draft wording.
-- `supabase/tests/smoke.sql`: a test that runs the schema as each role.
+The database is live in the Supabase project `white-light-photo-works` (free tier).
+The files in `supabase/migrations/` are named to match the migrations applied there, in order.
+
+| Migration | What it adds |
+| --- | --- |
+| `core_1_people_catalog` | Logins and roles, studios, artists, sections, collections, photographs, sizes, materials, frames, prices |
+| `core_2_editions_orders_images` | Signed editions, customers, addresses, orders, order history, image files and provenance records |
+| `core_3_fulfilment_automation` | Studio print jobs, shipments, tracking, issues, email log, pricing, and the automation that runs on payment and on carrier updates |
+| `core_4_views_access` | The studio queue, public edition counts, and the access rules for all four roles |
+| `licences` | Licence templates, the buyer's agreement record, and the licence issued for each item |
+| `licence_draft_templates` | The two draft licence wordings, switched off |
+| `storage_buckets` | Seven file buckets. Only website previews are public |
+| `lock_down_internal_functions` | Stops internal trigger functions being called directly through the API |
+
+`supabase/tests/smoke.sql` runs the schema as each role against plain Postgres.
 
 ### Tested
 
@@ -145,14 +156,20 @@ The smoke test passes against Postgres 16. It checks that:
 8. A customer sees only their own orders and licences, and cannot award themselves a refund or alter a licence.
 9. An anonymous visitor sees only published work, public edition counts and the licence terms on offer.
 
-### Not tested
+### Checked on the live project
 
-- The storage file has not been run. It needs a real Supabase project.
-- Nothing has been deployed. No Supabase project is connected yet.
+- The live schema was compared with the tested one piece by piece: tables and columns, constraints, indexes, access rules, functions, triggers and enums. All nine comparisons matched.
+- A behaviour check ran on the live database inside a transaction that was rolled back. Payment created the job, licence and email. The studio login saw its queue and no customers. A buyer saw only their own order and licence. A visitor saw only published work and the licence terms.
+- Supabase's security advisor reports no errors. Its remaining warnings list functions that are public on purpose: the three the access rules depend on, the price lookup, and the edition count.
+
+### Not checked
+
+- File uploads and downloads against the storage buckets. The buckets and their rules exist, but no file has been stored yet.
+- Real logins. No user accounts exist in the project yet.
 
 ## Not built yet, in suggested order
 
-1. Create the Supabase project and apply the migrations.
+1. Create the first owner account and seed the catalog options (sizes, materials, frames, sections).
 2. Stripe checkout function and payment webhook, including recording the buyer's agreement to the licence.
 3. Licence document worker: render the signed PDF, store it, mark the licence issued.
 4. Email sender that works through the queued emails.

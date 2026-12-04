@@ -33,7 +33,7 @@ The page asks search engines not to index it (`noindex` in `index.html`). Remove
 
 The store backend is being built on Supabase. See [docs/backend-plan.md](docs/backend-plan.md) for the plan and what is built.
 
-- `supabase/migrations/` holds the database schema and storage setup.
+- `supabase/migrations/` holds the database schema and storage setup, named to match the migrations applied to the live project.
 - `supabase/tests/smoke.sql` tests the schema as each kind of user. It runs against plain Postgres:
 
 ```
@@ -41,4 +41,4 @@ createdb wl_test
 psql -v ON_ERROR_STOP=1 -d wl_test -f supabase/tests/smoke.sql
 ```
 
-Nothing is deployed yet, and no keys or secrets belong in this repository.
+The schema is applied to the live Supabase project. No keys or secrets belong in this repository.
