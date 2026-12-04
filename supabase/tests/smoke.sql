@@ -12,7 +12,7 @@ create schema auth;
 create schema extensions;
 grant usage on schema extensions to anon, authenticated;
 set search_path = public, extensions;
-create table auth.users (id uuid primary key);
+create table auth.users (id uuid primary key, email text, email_confirmed_at timestamptz, raw_user_meta_data jsonb);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
 grant usage on schema auth to anon, authenticated;
@@ -28,6 +28,7 @@ grant usage on schema public to anon, authenticated;
 \i supabase/migrations/20261204071142_licences.sql
 \i supabase/migrations/20261204071225_licence_draft_templates.sql
 \i supabase/migrations/20261204071424_lock_down_internal_functions.sql
+\i supabase/migrations/20261204072330_accounts_and_owners.sql
 
 -- ------------------------------------------------------------------ seed
 insert into auth.users values
@@ -41,7 +42,8 @@ insert into profiles (id, role) values
   ('00000000-0000-0000-0000-0000000000a2','studio'),
   ('00000000-0000-0000-0000-0000000000a3','artist'),
   ('00000000-0000-0000-0000-0000000000a4','customer'),
-  ('00000000-0000-0000-0000-0000000000a5','customer');
+  ('00000000-0000-0000-0000-0000000000a5','customer')
+on conflict (id) do update set role = excluded.role;
 insert into studios (id, name, is_default) values ('00000000-0000-0000-0000-0000000000b1','Test Studio', true);
 insert into studio_members values ('00000000-0000-0000-0000-0000000000b1','00000000-0000-0000-0000-0000000000a2');
 insert into artists (id, user_id, display_name, slug) values
@@ -308,6 +310,33 @@ begin
   assert quote_unit_price('00000000-0000-0000-0000-0000000000d1','00000000-0000-0000-0000-0000000000e1','00000000-0000-0000-0000-0000000000e2') = 26000, 'owner price change should take effect';
   update settings set value = '"artist_at_studio"' where key = 'signed_original_route';
   raise notice 'PASS 8 owner sees everything, sets prices and changes the signing route';
+end $$;
+commit;
+
+-- ------------------------------------------------------------------ 9. accounts and owner list
+insert into owner_invites (email) values ('Boss@Example.com');
+insert into customers (id, email) values ('00000000-0000-0000-0000-000000000103','guest@example.com');
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000a6','boss@example.com'),
+  ('00000000-0000-0000-0000-0000000000a7','guest@example.com'),
+  ('00000000-0000-0000-0000-0000000000a8','nobody@example.com');
+do $$ begin
+  assert (select count(*) from profiles where id in ('00000000-0000-0000-0000-0000000000a6','00000000-0000-0000-0000-0000000000a7','00000000-0000-0000-0000-0000000000a8') and role = 'customer') = 3, 'every new account starts as a customer';
+  assert (select user_id is null from customers where email = 'guest@example.com'), 'unconfirmed email must not claim guest orders';
+end $$;
+update auth.users set email_confirmed_at = now() where id in ('00000000-0000-0000-0000-0000000000a6','00000000-0000-0000-0000-0000000000a7','00000000-0000-0000-0000-0000000000a8');
+do $$ begin
+  assert (select role from profiles where id = '00000000-0000-0000-0000-0000000000a6') = 'owner', 'invited email becomes owner once confirmed';
+  assert (select role from profiles where id = '00000000-0000-0000-0000-0000000000a8') = 'customer', 'uninvited email stays a customer';
+  assert (select user_id from customers where email = 'guest@example.com') = '00000000-0000-0000-0000-0000000000a7', 'guest orders link to the confirmed account';
+  raise notice 'PASS 9 accounts start as customers; invited owners are promoted only after confirming their email';
+end $$;
+begin;
+set local role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-0000000000a8', true);
+do $$ begin
+  assert my_role() = 'customer', 'my_role should report customer';
+  assert (select count(*) from owner_invites) = 0, 'the owner list is private';
 end $$;
 commit;
 

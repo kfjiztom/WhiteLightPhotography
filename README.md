@@ -4,21 +4,29 @@ Concept preview of the online showroom for White Light Photo Works, built by Lum
 
 It is a single static page: `index.html` plus the images in `img/`. There is no build step.
 
+## Layout
+
+- `site/` is the public website. Netlify publishes this folder only.
+  - `site/index.html` and `site/img/` are the showroom.
+  - `site/portal/` is the sign-in portal for the owner, the studio and buyers.
+- `supabase/migrations/` is the database, named to match what is applied to the live project.
+- `supabase/functions/api/` is the server code: checkout, payment confirmation, licence documents and emails.
+- `supabase/tests/` holds the tests.
+- `docs/backend-plan.md` explains the design and what is built.
+
 ## Run it locally
 
 ```
-python3 -m http.server 8000
+python3 -m http.server 8000 --directory site
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. The portal is at http://localhost:8000/portal/.
 
 ## Deploy to Netlify
 
 1. In Netlify choose **Add new site**, then **Import an existing project**, and pick this repository.
-2. Leave the build command empty. The publish directory is `.` and is already set in `netlify.toml`.
-3. Deploy. Netlify gives the site a free `*.netlify.app` address, which can be renamed under **Site configuration**.
-
-Every push to `main` redeploys the site.
+2. Leave the build command empty. The publish directory is `site` and is already set in `netlify.toml`.
+3. Deploy. Every push to `main` redeploys the site.
 
 ## About the images
 
@@ -29,16 +37,25 @@ Titles, places, edition counts and prices on the page are examples. Checkout is 
 
 The page asks search engines not to index it (`noindex` in `index.html`). Remove that line when the real site launches.
 
-## Backend (in progress)
+## Backend
 
-The store backend is being built on Supabase. See [docs/backend-plan.md](docs/backend-plan.md) for the plan and what is built.
+The store runs on Supabase. See [docs/backend-plan.md](docs/backend-plan.md) for the design.
 
-- `supabase/migrations/` holds the database schema and storage setup, named to match the migrations applied to the live project.
-- `supabase/tests/smoke.sql` tests the schema as each kind of user. It runs against plain Postgres:
+Test the database as each kind of user, against plain Postgres:
 
 ```
 createdb wl_test
 psql -v ON_ERROR_STOP=1 -d wl_test -f supabase/tests/smoke.sql
 ```
 
-The schema is applied to the live Supabase project. No keys or secrets belong in this repository.
+No keys or secrets belong in this repository. The publishable key in `site/portal/index.html` is meant to be public: what anyone can see is decided by the database's access rules. Secret keys for Stripe and email are entered in the Supabase dashboard under Edge Functions, Secrets.
+
+Test the email templates, licence PDF and Stripe helpers with Node 22 or later. The server code imports `npm:pdf-lib`, which Node does not understand, so copy the files and swap that import first:
+
+```
+mkdir -p /tmp/wl/functions/api /tmp/wl/tests && cd /tmp/wl && npm init -y && npm i pdf-lib@1.17.1
+cp <repo>/supabase/functions/api/{emails,stripe}.ts functions/api/
+sed 's#"npm:pdf-lib@1.17.1"#"pdf-lib"#' <repo>/supabase/functions/api/pdf.ts > functions/api/pdf.ts
+cp <repo>/supabase/tests/functions.test.ts tests/
+node --experimental-strip-types tests/functions.test.ts
+```

@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0e12">
+<title>White Light Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* One working surface: a top bar, a row of tabs, then tables. Same palette as the showroom. */
+:root{color-scheme:dark;--ink:#0b0e12;--panel:#12161c;--wall:#161a20;--line:#2c333d;--paper:#f3f1ec;--mist:#a9b0ba;--glow:#e7b27a;
+  --ok:#7fc8a0;--warn:#e7b27a;--bad:#e88c84;
+  --display:"Gloock","Iowan Old Style",Georgia,serif;--body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:15px;line-height:1.5}
+[hidden]{display:none!important}
+a{color:var(--glow)}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--glow);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(18px,env(safe-area-inset-right,0px)) 60px max(18px,env(safe-area-inset-left,0px))}
+.mono{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mist)}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.8rem,4.6vw,2.8rem)}h2{font-size:1.5rem}h3{font-size:1.15rem}
+p{margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top,0px) + 16px) 0 16px;border-bottom:1px solid var(--line)}
+.brand{font-family:var(--display);font-size:1.1rem;text-decoration:none;color:var(--paper)}
+.brand span{color:var(--glow)}
+.who{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--mist);font-size:.9rem;min-width:0}
+.who b{color:var(--paper);font-weight:500;overflow-wrap:anywhere}
+.chip{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.warn{border-color:var(--warn);color:var(--warn)}.chip.bad{border-color:var(--bad);color:var(--bad)}
+.btn{background:var(--glow);color:#1a1206;border:0;border-radius:999px;padding:10px 20px;font-weight:600;cursor:pointer;line-height:1.2}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:none;color:var(--paper);border:1px solid var(--line)}
+.btn.small{padding:6px 14px;font-size:.85rem}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 26px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:14px 14px 12px;cursor:pointer;color:var(--mist);white-space:nowrap}
+.tabs button[aria-selected="true"]{color:var(--paper);border-bottom-color:var(--glow)}
+.stack{display:grid;gap:22px}
+.card{background:var(--panel);border:1px solid var(--line);padding:20px;min-width:0}
+.signin{max-width:440px;margin:9vh auto 0;display:grid;gap:18px}
+.signin input{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.note{color:var(--mist);font-size:.88rem}
+.msg{padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--glow);background:var(--wall)}
+.msg.bad{border-left-color:var(--bad)}.msg.ok{border-left-color:var(--ok)}
+/* pipeline */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line)}
+.stage{background:var(--panel);padding:16px 16px 18px;display:grid;gap:6px;align-content:start;min-width:0}
+.stage b{font-family:var(--display);font-weight:400;font-size:2.2rem;line-height:1;font-variant-numeric:tabular-nums}
+.stage p{color:var(--mist);font-size:.84rem}
+.services{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.svc{display:grid;gap:8px;align-content:start}
+.svc p{color:var(--mist);font-size:.88rem}
+/* tables */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{font-family:var(--mono);font-size:.64rem;letter-spacing:.1em;text-transform:uppercase;color:var(--mist);font-weight:400;text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px 11px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;padding-right:0}
+td small{color:var(--mist);display:block}
+.empty{color:var(--mist);padding:26px 0}
+pre.doc{white-space:pre-wrap;font-family:var(--body);font-size:.9rem;background:var(--ink);border:1px solid var(--line);padding:16px;margin:0;max-height:420px;overflow:auto}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+.between{justify-content:space-between}
+iframe.mail{width:100%;height:560px;border:1px solid var(--line);background:#f3f1ec}
+ol.steps{margin:0;padding-left:20px;display:grid;gap:6px;color:var(--mist)}
+ol.steps b{color:var(--paper);font-weight:500}
+code{font-family:var(--mono);font-size:.82em;background:var(--wall);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:no-preference){.card,.stage{animation:in .45s ease both}@keyframes in{from{opacity:.001;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="../">White Light <span>Photo Works</span></a>
+    <div class="who" id="who"></div>
+  </header>
+  <main id="app"><p class="empty">Loading&hellip;</p></main>
+</div>
+<script src="../vendor/supabase.js"></script>
+<script>
+(function(){
+  // The publishable key is safe to ship in a web page. What anyone can see is decided by the
+  // database's access rules, not by this key.
+  var URL_ = 'https://omdncigjrheizlsehqoy.supabase.co';
+  var KEY = 'sb_publishable_-bQd6ge1l9PvScHjzLOLUA_6tbmu5g5';
+  var sb = supabase.createClient(URL_, KEY);
+  var app = document.getElementById('app'), who = document.getElementById('who');
+  var session = null, role = null, tab = null;
+
+  // ---------- small helpers. Text always goes in as text, never as markup. ----------
+  function h(tag, attrs){
+    var el = document.createElement(tag), i, kids = [].slice.call(arguments, 2);
+    for (var k in (attrs || {})) {
+      if (k === 'class') el.className = attrs[k];
+      else if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] === true) el.setAttribute(k, '');
+      else if (attrs[k] !== false && attrs[k] != null) el.setAttribute(k, attrs[k]);
+    }
+    (function add(list){ for (i = 0; i < list.length; i++) { var c = list[i];
+      if (c == null || c === false) continue;
+      if (Array.isArray(c)) add(c); else el.appendChild(typeof c === 'object' ? c : document.createTextNode(String(c))); } })(kids);
+    return el;
+  }
+  var money = function(c){ return '$' + ((c || 0) / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+  var day = function(t){ return t ? new Date(t).toLocaleDateString('en-US', {month: 'short', day: 'numeric', year: 'numeric'}) : ''; };
+  var when = function(t){ return t ? new Date(t).toLocaleString('en-US', {month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'}) : ''; };
+  var words = function(s){ return String(s || '').replace(/_/g, ' '); };
+  function chip(text, kind){ return h('span', {class: 'chip' + (kind ? ' ' + kind : '')}, words(text)); }
+  function statusChip(s){
+    var good = ['paid','delivered','issued','sent','active','shipped','published','done'], bad = ['cancelled','refunded','failed','bounced','revoked','exception','rejected'];
+    return chip(s, good.indexOf(s) > -1 ? 'ok' : bad.indexOf(s) > -1 ? 'bad' : 'warn');
+  }
+  function table(cols, rows, emptyText){
+    if (!rows || !rows.length) return h('p', {class: 'empty'}, emptyText || 'Nothing here yet.');
+    return h('div', {class: 'scroll'}, h('table', null,
+      h('thead', null, h('tr', null, cols.map(function(c){ return h('th', {class: c.num ? 'num' : null}, c.label); }))),
+      h('tbody', null, rows.map(function(r){ return h('tr', null, cols.map(function(c){ return h('td', {class: c.num ? 'num' : null}, c.cell(r)); })); }))));
+  }
+  function section(title, lead){ return h('div', {class: 'stack'}, h('div', null, h('h2', null, title), lead ? h('p', {class: 'note', style: 'margin-top:6px'}, lead) : null)); }
+  async function api(path, method){
+    var res = await fetch(URL_ + '/functions/v1/api/' + path, {method: method || 'GET', headers: {Authorization: 'Bearer ' + session.access_token, apikey: KEY, 'Content-Type': 'application/json'}, body: method === 'POST' ? '{}' : undefined});
+    var out = await res.json().catch(function(){ return {}; });
+    if (!res.ok) throw new Error(out.error || 'That did not work. Please try again.');
+    return out;
+  }
+  async function rows(q){ var r = await q; if (r.error) throw new Error(r.error.message); return r.data || []; }
+  async function count(tableName, filter){
+    var q = sb.from(tableName).select('*', {count: 'exact', head: true});
+    if (filter) q = filter(q);
+    var r = await q; return r.error ? 0 : (r.count || 0);
+  }
+  function show(node){ app.replaceChildren(node); }
+  function fail(e){ return h('p', {class: 'msg bad'}, e && e.message ? e.message : 'Something went wrong.'); }
+
+  // ---------- signed out ----------
+  function signInView(note){
+    var email = h('input', {type: 'email', id: 'email', placeholder: 'you@example.com', autocomplete: 'email', required: true});
+    var out = h('div', null, note || null);
+    var btn = h('button', {class: 'btn', type: 'submit'}, 'Email me a sign-in link');
+    var form = h('form', {class: 'signin card', onsubmit: async function(e){
+      e.preventDefault(); btn.disabled = true; out.replaceChildren();
+      var r = await sb.auth.signInWithOtp({email: email.value.trim(), options: {emailRedirectTo: location.origin + location.pathname}});
+      btn.disabled = false;
+      out.replaceChildren(r.error ? fail(r.error) : h('p', {class: 'msg ok'}, 'Check your inbox. Open the link on this device and you will be signed in. There is no password.'));
+    }},
+      h('div', null, h('span', {class: 'mono'}, 'Portal'), h('h1', {style: 'margin-top:6px'}, 'Sign in')),
+      h('p', {class: 'note'}, 'For the owner, the studio and buyers. Enter your email and we will send you a link.'),
+      h('label', {for: 'email', class: 'mono'}, 'Email address'), email, btn, out);
+    who.replaceChildren();
+    show(form);
+  }
+
+  // ---------- owner ----------
+  var ownerTabs = {
+    Overview: async function(){
+      var c = await Promise.all([
+        count('photographs', function(q){ return q.eq('status', 'published'); }),
+        count('orders', function(q){ return q.eq('status', 'pending_payment'); }),
+        count('orders', function(q){ return q.in('status', ['paid', 'in_production', 'partially_shipped']); }),
+        count('licence_grants', function(q){ return q.eq('status', 'issued'); }),
+        count('orders', function(q){ return q.eq('status', 'shipped'); }),
+        count('orders', function(q){ return q.eq('status', 'delivered'); }),
+        count('customers'), count('email_log', function(q){ return q.eq('status', 'queued'); }),
+        count('licence_grants', function(q){ return q.eq('status', 'pending'); })]);
+      var st = await api('setup-status').catch(function(){ return null; });
+      var ev = await rows(sb.from('order_events').select('at,type,orders(order_number)').order('at', {ascending: false}).limit(10)).catch(function(){ return []; });
+      function stage(n, name, text){ return h('div', {class: 'stage'}, h('span', {class: 'mono'}, name), h('b', null, n), h('p', null, text)); }
+      function svc(name, on, yes, no){ return h('div', {class: 'card svc'}, h('div', {class: 'row between'}, h('h3', null, name), chip(on ? 'connected' : 'not connected', on ? 'ok' : 'warn')), h('p', null, on ? yes : no)); }
+      var s = section('Overview', 'How an order moves through the store, with live counts from the database.');
+      s.append(
+        h('div', {class: 'flow'},
+          stage(c[0], 'Catalog', 'Photographs published and for sale'),
+          stage(c[1], 'Checkout', 'Orders waiting for payment'),
+          stage(c[2], 'In production', 'Paid and being printed'),
+          stage(c[3], 'Licences', 'Signed licences issued' + (c[8] ? ', ' + c[8] + ' being prepared' : '')),
+          stage(c[4], 'Shipped', 'Handed to the carrier'),
+          stage(c[5], 'Delivered', 'Arrived with the buyer')),
+        h('div', {class: 'services'},
+          svc('Database', true, c[6] + ' customers on record. Access rules are on for every table.', ''),
+          svc('Payments', st && st.payments && st.payment_confirmation, 'Stripe is taking payments and confirming them.', 'Stripe keys are not set yet. See the Setup tab.'),
+          svc('Email', st && st.email, 'Customer emails are being sent.', c[7] + ' email' + (c[7] === 1 ? ' is' : 's are') + ' waiting. No email service is connected yet. See the Setup tab.'),
+          svc('Automation', st && st.scheduled_sweep, 'Every five minutes the system prepares waiting licences and sends waiting emails.', 'The scheduled sweep is not running.')),
+        h('div', {class: 'card'}, h('h3', {style: 'margin-bottom:10px'}, 'Latest activity'),
+          table([{label: 'When', cell: function(r){ return when(r.at); }}, {label: 'Order', cell: function(r){ return r.orders ? r.orders.order_number : ''; }}, {label: 'What happened', cell: function(r){ return words(r.type); }}], ev, 'No activity yet. It will appear here as orders come in.')));
+      return s;
+    },
+    Orders: async function(){
+      var data = await rows(sb.from('orders').select('id,order_number,status,total_cents,created_at,customers(full_name,email),order_items(title_snapshot,options_snapshot,quantity)').order('created_at', {ascending: false}).limit(100));
+      var s = section('Orders', 'Newest first.');
+      s.append(h('div', {class: 'card'}, table([
+        {label: 'Order', cell: function(r){ return [h('strong', null, r.order_number), h('small', null, day(r.created_at))]; }},
+        {label: 'Buyer', cell: function(r){ return r.customers ? [r.customers.full_name || '', h('small', null, r.customers.email)] : ''; }},
+        {label: 'Items', cell: function(r){ return (r.order_items || []).map(function(i){ return h('div', null, i.title_snapshot + (i.quantity > 1 ? ' × ' + i.quantity : ''), h('small', null, i.options_snapshot && i.options_snapshot.summary || '')); }); }},
+        {label: 'Status', cell: function(r){ return statusChip(r.status); }},
+        {label: 'Total', num: true, cell: function(r){ return money(r.total_cents); }}], data, 'No orders yet.')));
+      return s;
+    },
+    Customers: async function(){
+      var data = await rows(sb.from('customers').select('id,full_name,email,created_at,orders(count)').order('created_at', {ascending: false}).limit(200));
+      var s = section('Customers');
+      s.append(h('div', {class: 'card'}, table([
+        {label: 'Name', cell: function(r){ return r.full_name || ''; }}, {label: 'Email', cell: function(r){ return r.email; }},
+        {label: 'Since', cell: function(r){ return day(r.created_at); }},
+        {label: 'Orders', num: true, cell: function(r){ return r.orders && r.orders[0] ? r.orders[0].count : 0; }}], data, 'No customers yet.')));
+      return s;
+    },
+    Licences: async function(){ return licenceList(section('Licences', 'One signed licence for every item sold. They cannot be reworded or deleted.'), true); },
+    Templates: async function(){
+      var tpls = await rows(sb.from('licence_templates').select('*').order('key').order('version', {ascending: false}));
+      var s = section('Templates', 'The licence wording buyers agree to, and the emails they receive.');
+      tpls.forEach(function(t){
+        var agree = h('input', {type: 'checkbox', id: 'ok-' + t.id}), out = h('div');
+        var act = h('button', {class: 'btn small', disabled: true, onclick: async function(){
+          act.disabled = true;
+          var r = await sb.from('licence_templates').update({status: 'retired'}).eq('key', t.key).eq('status', 'active');
+          if (!r.error) r = await sb.from('licence_templates').update({status: 'active'}).eq('id', t.id);
+          if (r.error) { out.replaceChildren(fail(r.error)); act.disabled = false; } else render();
+        }}, 'Put this wording into use');
+        agree.addEventListener('change', function(){ act.disabled = !agree.checked; });
+        s.append(h('div', {class: 'card stack'},
+          h('div', {class: 'row between'}, h('div', null, h('span', {class: 'mono'}, words(t.key) + ' · version ' + t.version), h('h3', {style: 'margin-top:4px'}, t.title)), statusChip(t.status)),
+          h('pre', {class: 'doc'}, t.body),
+          t.status === 'draft' ? h('div', {class: 'stack'},
+            h('p', {class: 'msg'}, 'This wording is a draft and is not in use. No licence is issued from it until you put it into use. Have a lawyer review it first.'),
+            h('label', {class: 'row', for: 'ok-' + t.id}, agree, 'A lawyer has reviewed and approved this wording.'), h('div', null, act), out) : null));
+      });
+      var frame = h('iframe', {class: 'mail', title: 'Email preview', sandbox: ''}), subj = h('p', {class: 'note'});
+      var pick = h('select', {onchange: function(){ load(pick.value); }}, ['order_confirmation', 'licence_issued', 'order_shipped', 'order_delivered', 'delivery_problem'].map(function(t){ return h('option', {value: t}, words(t)); }));
+      async function load(t){ try { var m = await api('email-preview?template=' + t); frame.srcdoc = m.html; subj.textContent = 'Subject line: ' + m.subject; } catch (e) { subj.textContent = e.message; } }
+      s.append(h('div', {class: 'card stack'}, h('div', {class: 'row between'}, h('h3', null, 'Customer emails'), h('label', {class: 'row'}, h('span', {class: 'mono'}, 'Show'), pick)), subj, frame));
+      load(pick.value);
+      return s;
+    },
+    Emails: async function(){
+      var data = await rows(sb.from('email_log').select('id,template,to_email,status,error,created_at,sent_at,orders(order_number)').order('created_at', {ascending: false}).limit(100));
+      var out = h('div');
+      var go = h('button', {class: 'btn small', onclick: async function(){ go.disabled = true; try { var r = await api('sweep', 'POST'); out.replaceChildren(h('p', {class: 'msg ok'}, 'Licences prepared: ' + r.licences.issued.length + '. ' + (r.emails.skipped || ('Emails sent: ' + r.emails.sent + '.')))); } catch (e) { out.replaceChildren(fail(e)); } go.disabled = false; }}, 'Process waiting items now');
+      var s = section('Emails', 'Every email the system has queued or sent to a customer.');
+      s.append(h('div', {class: 'card stack'}, h('div', {class: 'row'}, go), out, table([
+        {label: 'Queued', cell: function(r){ return when(r.created_at); }}, {label: 'Order', cell: function(r){ return r.orders ? r.orders.order_number : ''; }},
+        {label: 'Email', cell: function(r){ return [words(r.template), h('small', null, r.to_email)]; }},
+        {label: 'Status', cell: function(r){ return [statusChip(r.status), r.error ? h('small', null, r.error) : null]; }}], data, 'No emails yet.')));
+      return s;
+    },
+    Setup: async function(){
+      var st = await api('setup-status').catch(function(){ return {}; });
+      var hook = URL_ + '/functions/v1/api/stripe-webhook';
+      function block(title, on, steps){ return h('div', {class: 'card stack'}, h('div', {class: 'row between'}, h('h3', null, title), chip(on ? 'done' : 'to do', on ? 'ok' : 'warn')), h('ol', {class: 'steps'}, steps.map(function(x){ return h('li', null, x); }))); }
+      var s = section('Setup', 'What still needs connecting. Keys are entered in the Supabase dashboard under Edge Functions, Secrets. Never paste a key into a chat or an email.');
+      s.append(
+        block('Take payments with Stripe', st.payments && st.payment_confirmation, [
+          ['Create a Stripe account and stay in ', h('b', null, 'test mode'), ' for now.'],
+          ['Add a secret named ', h('code', null, 'STRIPE_SECRET_KEY'), ' with your Stripe secret key.'],
+          ['In Stripe, add a webhook endpoint pointing to ', h('code', null, hook), ' for the event ', h('code', null, 'checkout.session.completed'), ' and the other checkout session events.'],
+          ['Add a secret named ', h('code', null, 'STRIPE_WEBHOOK_SECRET'), ' with that endpoint’s signing secret.']]),
+        block('Send customer emails', st.email, [
+          ['Create an account with the email service Resend and verify your sending domain.'],
+          ['Add a secret named ', h('code', null, 'RESEND_API_KEY'), '.'],
+          ['Add a secret named ', h('code', null, 'EMAIL_FROM'), ', for example ', h('code', null, 'White Light Photo Works <orders@yourdomain.com>'), '.']]),
+        block('Point links at the right address', true, [
+          ['Emails and payment pages currently link back to ', h('code', null, st.site_url || ''), '.'],
+          ['To change it, add a secret named ', h('code', null, 'SITE_URL'), '.']]),
+        block('Licence wording', false, [['Have a lawyer review the two draft licences, then put them into use from the Templates tab.']]));
+      return s;
+    }
+  };
+
+  async function licenceList(s, all){
+    var data = await rows(sb.from('licence_grants').select('id,licence_number,title,status,issued_at,created_at,orders(order_number),customers(full_name,email)').order('created_at', {ascending: false}).limit(200));
+    var out = h('div');
+    s.append(out, h('div', {class: 'card'}, table([
+      {label: 'Licence', cell: function(r){ return [h('strong', null, r.licence_number), h('small', null, r.title)]; }},
+      {label: 'Order', cell: function(r){ return r.orders ? r.orders.order_number : ''; }},
+      all ? {label: 'Buyer', cell: function(r){ return r.customers ? [r.customers.full_name || '', h('small', null, r.customers.email)] : ''; }} : null,
+      {label: 'Status', cell: function(r){ return [statusChip(r.status === 'pending' ? 'being prepared' : r.status), h('small', null, day(r.issued_at))]; }},
+      {label: '', cell: function(r){ return r.status !== 'issued' ? '' : h('button', {class: 'btn ghost small', onclick: async function(e){ var b = e.currentTarget; b.disabled = true;
+        try { var l = await api('licence-link?id=' + r.id); window.open(l.url, '_blank', 'noopener'); out.replaceChildren(h('p', {class: 'msg ok'}, ['Your document is ready. ', h('a', {href: l.url, target: '_blank', rel: 'noopener'}, 'Open ' + r.licence_number), '. This link works for five minutes.'])); }
+        catch (err) { out.replaceChildren(fail(err)); } b.disabled = false; }}, 'Download'); }}].filter(Boolean), data, all ? 'No licences yet.' : 'You have no licences yet. One is issued for every print you buy.')));
+    return s;
+  }
+
+  // ---------- studio ----------
+  var studioTabs = {
+    'Print queue': async function(){
+      var r = await sb.rpc('studio_queue'); if (r.error) throw new Error(r.error.message);
+      var next = {queued: ['accepted', 'Accept'], accepted: ['printing', 'Start printing'], printing: ['printed', 'Mark printed']};
+      var out = h('div');
+      var s = section('Print queue', 'Jobs for your studio. You see what to print, never who bought it.');
+      s.append(h('p', {class: 'msg'}, 'These steps are a working model. The final workflow will be agreed with the studio.'), out, h('div', {class: 'card'}, table([
+        {label: 'Order', cell: function(j){ return h('strong', null, j.order_number); }},
+        {label: 'Print', cell: function(j){ return [j.title + (j.quantity > 1 ? ' × ' + j.quantity : ''), h('small', null, [j.size_label, j.material, j.frame || 'Unframed', j.edition_number ? 'Edition ' + j.edition_number + ' of ' + j.edition_size : null].filter(Boolean).join(', '))]; }},
+        {label: 'Status', cell: function(j){ return statusChip(j.status); }},
+        {label: '', cell: function(j){ var step = j.status === 'printed' ? [j.signing_route === 'none' ? 'packed' : 'awaiting_signature', j.signing_route === 'none' ? 'Mark packed' : 'Send for signing'] : next[j.status];
+          return !step ? '' : h('button', {class: 'btn small', onclick: async function(e){ e.currentTarget.disabled = true; var u = await sb.from('print_jobs').update({status: step[0]}).eq('id', j.print_job_id); if (u.error) out.replaceChildren(fail(u.error)); else render(); }}, step[1]); }}], r.data, 'No jobs waiting.')));
+      return s;
+    }
+  };
+
+  // ---------- buyer ----------
+  var buyerTabs = {
+    'My orders': async function(){
+      var data = await rows(sb.from('orders').select('id,order_number,status,total_cents,created_at,order_items(title_snapshot,options_snapshot,quantity),shipments(carrier,tracking_number,tracking_url,status)').order('created_at', {ascending: false}));
+      var s = section('My orders');
+      var paid = new URLSearchParams(location.search).get('paid');
+      if (paid) s.append(h('p', {class: 'msg ok'}, 'Thank you. Order ' + paid + ' is confirmed. Your licence will arrive by email shortly.'));
+      s.append(h('div', {class: 'card'}, table([
+        {label: 'Order', cell: function(r){ return [h('strong', null, r.order_number), h('small', null, day(r.created_at))]; }},
+        {label: 'Items', cell: function(r){ return (r.order_items || []).map(function(i){ return h('div', null, i.title_snapshot, h('small', null, i.options_snapshot && i.options_snapshot.summary || '')); }); }},
+        {label: 'Status', cell: function(r){ return statusChip(r.status); }},
+        {label: 'Tracking', cell: function(r){ return (r.shipments || []).filter(function(x){ return x.tracking_number; }).map(function(x){ return /^https:\/\//.test(x.tracking_url || '') ? h('a', {href: x.tracking_url, target: '_blank', rel: 'noopener'}, x.tracking_number) : h('span', null, x.tracking_number); }); }},
+        {label: 'Total', num: true, cell: function(r){ return money(r.total_cents); }}], data, 'You have no orders yet. Orders placed with this email address appear here.')));
+      return s;
+    },
+    'My licences': async function(){ return licenceList(section('My licences', 'What you purchased and how each image may be used. Download them at any time.'), false); }
+  };
+
+  // ---------- shell ----------
+  async function render(){
+    var set = role === 'owner' ? ownerTabs : role === 'studio' ? studioTabs : buyerTabs;
+    var names = Object.keys(set);
+    if (names.indexOf(tab) < 0) tab = names[0];
+    var body = h('div', null, h('p', {class: 'empty'}, 'Loading…'));
+    show(h('div', null, h('nav', {class: 'tabs', role: 'tablist'}, names.map(function(n){ return h('button', {role: 'tab', 'aria-selected': String(n === tab), onclick: function(){ tab = n; render(); }}, n); })), body));
+    try { body.replaceChildren(await set[tab]()); } catch (e) { body.replaceChildren(fail(e)); }
+  }
+  async function start(s){
+    session = s;
+    if (!session) { role = null; return signInView(); }
+    var r = await sb.rpc('my_role');
+    role = r.data || 'customer';
+    who.replaceChildren(h('b', null, session.user.email), chip(role === 'customer' ? 'buyer' : role, role === 'owner' ? 'ok' : null),
+      h('button', {class: 'btn ghost small', onclick: async function(){ await sb.auth.signOut(); }}, 'Sign out'));
+    render();
+  }
+  var lastUser = undefined;
+  sb.auth.onAuthStateChange(function(event, s){
+    var id = s && s.user ? s.user.id : null;
+    if (id === lastUser && event !== 'SIGNED_OUT') { session = s; return; }   // token refresh: keep the screen as it is
+    lastUser = id;
+    setTimeout(function(){ start(s); }, 0);
+  });
+})();
+</script>
+</body>
+</html>

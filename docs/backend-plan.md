@@ -139,6 +139,8 @@ The files in `supabase/migrations/` are named to match the migrations applied th
 | `licence_draft_templates` | The two draft licence wordings, switched off |
 | `storage_buckets` | Seven file buckets. Only website previews are public |
 | `lock_down_internal_functions` | Stops internal trigger functions being called directly through the API |
+| `accounts_and_owners` | A profile for every sign-in, the owner list, and linking a guest buyer's orders to their account |
+| `scheduled_sweep` | Every five minutes, prepares waiting licence documents and sends waiting emails |
 
 `supabase/tests/smoke.sql` runs the schema as each role against plain Postgres.
 
@@ -167,20 +169,54 @@ The smoke test passes against Postgres 16. It checks that:
 - File uploads and downloads against the storage buckets. The buckets and their rules exist, but no file has been stored yet.
 - Real logins. No user accounts exist in the project yet.
 
+## Server code and portal
+
+`supabase/functions/api/` is one function with several routes. It is deployed to the live project.
+
+| Route | Who can call it | What it does |
+| --- | --- | --- |
+| `checkout` | Anyone | Prices the basket from the database, reserves any signed edition number, records the buyer's agreement to the licence, and opens a Stripe payment page |
+| `stripe-webhook` | Stripe only | Checks Stripe's signature, then marks the order paid. A repeated or forged event does nothing |
+| `issue-licences` | Owner or scheduler | Turns each waiting licence into a signed PDF and stores it with a fingerprint |
+| `send-emails` | Owner or scheduler | Sends queued emails. The licence email carries the PDF as an attachment |
+| `licence-link` | The buyer, or an owner | Gives a download link for the buyer's own licence that works for five minutes |
+| `email-preview`, `setup-status` | Owner | Shows a template with sample data, and which services are connected |
+
+`site/portal/` is the sign-in page. It uses an emailed link, with no password. What it shows depends on who signs in:
+
+- **Owner:** overview with live counts, orders, customers, licences, templates, emails and a setup checklist.
+- **Studio:** its print queue, with no customer details.
+- **Buyer:** their orders, tracking, and licences to download.
+
+Five customer emails are written: order confirmation, licence issued, shipped, delivered, and delivery problem.
+
+### Verified on the live project
+
+- Each route refuses callers it should refuse: not signed in, wrong role, wrong scheduler secret, another buyer's licence, and direct file access without a link.
+- A test order was marked paid. The scheduler path produced both licence PDFs, stored them, marked the licences issued and queued the emails.
+- The portal was driven in a real browser as an owner, a studio user and a buyer. A buyer downloaded their own licence PDF. A guest buyer's order appeared when they signed in.
+- All test data, accounts and files were removed afterwards.
+
+### Not verified
+
+- **Stripe.** No Stripe keys are set, so no real payment page has been opened and no real Stripe event received. The signature check and form encoding are unit tested.
+- **Email sending.** No email service is connected, so nothing has actually been sent. The templates are rendered and tested.
+- **The emailed sign-in link.** Tests signed in another way. The link depends on the Site URL setting in Supabase.
+
 ## Not built yet, in suggested order
 
-1. Create the first owner account and seed the catalog options (sizes, materials, frames, sections).
-2. Stripe checkout function and payment webhook, including recording the buyer's agreement to the licence.
-3. Licence document worker: render the signed PDF, store it, mark the licence issued.
-4. Email sender that works through the queued emails.
-5. Buyer account pages: orders, tracking, licences, certificates.
-6. Owner screens: orders, customers, collectors, issues, prices, licence templates.
-7. Image worker: previews, signing, watermarking, per-order print files.
-8. Certificates of authenticity as PDFs.
+1. Connect Stripe in test mode and run a real test purchase.
+2. Connect the email service and send the first real emails.
+3. Seed the catalog: sizes, materials, frames, sections and the first photographs with prices.
+4. Wire the showroom's "Add to cart" to the checkout route.
+5. Owner screens for editing the catalog and prices. Today the portal shows data but edits little.
+6. Image worker: previews, signing, watermarking, per-order print files.
+7. Certificates of authenticity as PDFs.
+8. Shipping costs and sales tax at checkout. Both are zero today.
 
 On hold until the printing workflow is agreed with the client and the studio:
 
-- Studio portal screens.
+- The final studio steps. The portal's print queue is a working model.
 - Label buying and tracking, which also needs box sizes and weights.
 
 ## Assumptions to confirm
