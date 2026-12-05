@@ -162,6 +162,11 @@ td input[type=number]{max-width:104px;padding:6px 8px}
 .todo button:last-child{border-bottom:0}
 .todo button:hover{background:var(--sunk)}
 .todo .go{color:var(--accent);font-weight:600;white-space:nowrap}
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;height:170px;align-items:end}
+.bar{display:grid;grid-template-rows:auto 1fr auto;gap:5px;height:100%;justify-items:center;min-width:0}
+.bar i{align-self:end;width:min(100%,56px);background:var(--accent);border-radius:5px 5px 0 0;display:block}
+.bar small{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar span{color:var(--muted);font-size:.82rem}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
 .feed{display:grid}
 .feed div{display:flex;gap:10px;justify-content:space-between;padding:10px 16px;border-bottom:1px solid var(--line)}
@@ -653,15 +658,21 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;overflow-wrap:any
       if (c[4] < 2) add('The licence wording is a draft. A lawyer needs to approve it before it is used.', 'Read it', 'wording');
       if (st && !(st.payments && st.payment_confirmation)) add('Payments are not connected, so buyers cannot check out yet.', 'Set up', 'setup');
       if (st && !st.email) add('The email service is not connected, so order emails are not being sent.', 'Set up', 'setup');
+      var months = [], now = new Date();
+      for (var mi = 5; mi >= 0; mi--) { var dt = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - mi, 1)), key = dt.toISOString().slice(0, 7);
+        months.push({label: dt.toLocaleDateString('en-US', {month: 'short', timeZone: 'UTC'}), total: sold.filter(function(o){ return o.created_at.slice(0, 7) === key; }).reduce(function(a, o){ return a + o.total_cents; }, 0)}); }
+      var peak = Math.max.apply(null, months.map(function(m){ return m.total; }));
+      var chart = !peak ? null : card('Sales by month', h('div', {class: 'bars', role: 'img', 'aria-label': 'Sales for the last six months: ' + months.map(function(m){ return m.label + ' ' + dollars(m.total); }).join(', ')},
+        months.map(function(m){ return h('div', {class: 'bar'}, h('small', null, m.total ? dollars(m.total) : ''), h('i', {style: 'height:' + Math.max(m.total ? 3 : 1, Math.round(m.total / peak * 100)) + '%' + (m.total ? '' : ';opacity:.35')}), h('span', null, m.label)); })), h('small', null, 'Last 6 months'));
       function kpi(label, value, sub, id){ return h('button', {class: 'kpi', type: 'button', onclick: function(){ go(id); }}, h('span', {class: 'label'}, label), h('b', null, value), h('small', null, sub)); }
       ctx.title('Home', new Date().toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric'}));
       ctx.actions(h('button', {class: 'btn wide', type: 'button', onclick: function(){ go('photos', {edit: 'new'}); }}, icon('plus'), 'Add a photograph'));
       return h('div', {class: 'stack'},
         h('div', {class: 'kpis'}, kpi('On the website', c[0], plural(c[1], 'draft', 'drafts'), 'photos'), kpi('Orders to fulfil', open, plural(sold.length, 'order', 'orders') + ' in total', 'orders'),
           kpi('Sales this month', dollars(salesMonth), dollars(sales) + ' all time', 'orders'), kpi('Customers', c[3], 'people who have ordered', 'customers'),
-          h('div', {class: 'wide', style: 'display:contents'}, kpi('To do', todo.length, todo.length ? 'things need attention' : 'all clear', 'home'))),
+          h('div', {class: 'wide', style: 'display:contents'}, kpi('Average order', sold.length ? dollars(sales / sold.length) : '\u2014', sold.length ? 'across ' + plural(sold.length, 'order', 'orders') : 'no orders yet', 'orders'))),
         h('div', {class: 'two'},
-          card(todo.length ? 'Needs your attention' : 'All clear', todo.length ? h('div', {class: 'todo'}, todo) : h('p', {class: 'empty'}, 'Nothing needs you right now.'), null, true),
+          h('div', {class: 'stack'}, card(todo.length ? 'Needs your attention' : 'All clear', todo.length ? h('div', {class: 'todo'}, todo) : h('p', {class: 'empty'}, 'Nothing needs you right now.'), null, true), chart),
           card('Latest activity', c[7].length ? h('div', {class: 'feed'}, c[7].map(function(e){ return h('div', null, h('span', null, (e.orders ? e.orders.order_number + ' · ' : '') + words(e.type)), h('small', null, when(e.at))); })) : h('p', {class: 'empty'}, 'No activity yet. Orders, licences and shipments will show up here.'), null, true)),
         c[8].length ? h('div', {class: 'wide'}, card('Recently added', h('div', {class: 'tiles', style: 'grid-template-columns:repeat(6,minmax(0,1fr))'}, c[8].map(function(p){ var a = previewOf(p);
           return h('button', {class: 'tile', type: 'button', onclick: function(){ go('photos', {edit: p.id}); }}, a ? h('img', {src: previewUrl(a.path), alt: '', loading: 'lazy'}) : h('div', {class: 'ph'}), h('div', {class: 'meta'}, h('b', {style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}, p.title), h('div', null, statusChip(p.status)))); })),
@@ -704,10 +715,10 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;overflow-wrap:any
       function has(list){ return function(r){ return list.indexOf(r.status) > -1; }; }
       return dataView({rows: data, name: 'orders', one: 'order', many: 'orders', placeholder: 'Search by order number, buyer or photograph', open: function(o){ openOrder(o, true); },
         search: function(r){ return [r.order_number, r.customers && r.customers.full_name, r.customers && r.customers.email, (r.order_items || []).map(function(i){ return i.title_snapshot; }).join(' ')].join(' '); },
-        filters: [{label: 'All'}, {label: 'To fulfil', test: has(OPEN_ORDERS)}, {label: 'Shipped', test: has(['shipped', 'delivered'])}, {label: 'Not paid or cancelled', test: has(NOT_SALES)}],
+        filters: [{label: 'All'}, {label: 'To fulfil', test: has(OPEN_ORDERS)}, {label: 'Shipped', test: has(['shipped', 'delivered'])}, {label: 'Unpaid', test: has(NOT_SALES)}],
         cols: [{label: 'Order', val: function(r){ return r.order_number; }}, {label: 'Date', val: function(r){ return r.created_at; }, cell: function(r){ return day(r.created_at); }},
           {label: 'Buyer', val: function(r){ return r.customers ? (r.customers.full_name || r.customers.email) : ''; }, cell: function(r){ return r.customers ? [r.customers.full_name || '', h('small', null, r.customers.email)] : ''; }},
-          {label: 'Items', val: function(r){ return (r.order_items || []).map(function(i){ return i.title_snapshot + (i.quantity > 1 ? ' x ' + i.quantity : ''); }).join('; '); }, cell: function(r){ return (r.order_items || []).map(itemLine); }},
+          {label: 'Items', val: function(r){ return (r.order_items || []).map(function(i){ return i.title_snapshot + (i.quantity > 1 ? ' x ' + i.quantity : ''); }).join('; '); }, cell: function(r){ var it = r.order_items || []; return !it.length ? '' : it.length === 1 ? itemLine(it[0]) : h('div', null, it[0].title_snapshot + ' and ' + plural(it.length - 1, 'other', 'others'), h('small', {style: 'display:block'}, plural(it.reduce(function(a, i){ return a + i.quantity; }, 0), 'print', 'prints') + ' in this order')); }},
           {label: 'Tracking', val: function(r){ return (r.shipments || []).map(function(x){ return x.tracking_number; }).filter(Boolean).join(' '); }, cell: function(r){ var t = (r.shipments || []).filter(function(x){ return x.tracking_number; }); return t.length ? t.map(trackLink) : '—'; }},
           {label: 'Status', val: function(r){ return r.status; }, cell: function(r){ return statusChip(r.status); }}, {label: 'Total', num: true, val: function(r){ return r.total_cents / 100; }, cell: function(r){ return money(r.total_cents); }}],
         card: orderCard, empty: 'No orders yet. They will appear here as soon as someone buys a print.'});
