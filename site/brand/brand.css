@@ -1,0 +1,29 @@
+/* White Light Photo Works: provisional brand kit (concept 1.0).
+   Fonts, colour tokens and logo helpers shared by the showroom, the collection and the portal.
+   This file only adds: it resets nothing. Each page maps these tokens onto its own variables. */
+
+/* Cormorant Garamond (headings) and Manrope (interface and body), SIL Open Font License 1.1.
+   Licence texts sit beside the files in fonts/. Latin subset only. */
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/cormorant-garamond-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Cormorant Garamond";font-style:italic;font-weight:500;font-display:swap;src:url(fonts/cormorant-garamond-latin-500-italic.woff2) format("woff2")}
+@font-face{font-family:"Manrope";font-style:normal;font-weight:400 600;font-display:swap;src:url(fonts/manrope-latin-wght-normal.woff2) format("woff2")}
+
+:root{
+  --wl-darkroom:#101113; --wl-white:#FFFFFF; --wl-paper:#F5F3EE; --wl-graphite:#62656A; --wl-silver:#C4C6C8;
+  /* Spectrum: decoration only. Never the only signal for a state. */
+  --wl-spectrum:linear-gradient(90deg,#D96860 0 16.66%,#E6A15C 0 33.33%,#E6CE77 0 50%,#79AC91 0 66.66%,#719DBD 0 83.33%,#9380BA 0);
+  --wl-display:"Cormorant Garamond","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --wl-ui:"Manrope","Helvetica Neue",Arial,sans-serif;
+  --wl-accent-line:var(--wl-spectrum);
+}
+html[data-brand="observer"]{--wl-accent-line:var(--wl-silver)}
+
+/* Logo. The lettering is artwork (outlined), so it is always an image, never typed text.
+   Both directions are in the page; the one that is not chosen is not shown. */
+.wl-logo{display:inline-flex;align-items:center;line-height:0;text-decoration:none;flex:none}
+.wl-logo img{display:block;width:var(--wl-logo-w,176px);min-width:150px;height:auto;max-width:none}
+.wl-logo img[data-v="observer"]{display:none}
+html[data-brand="observer"] .wl-logo img[data-v="convergence"]{display:none}
+html[data-brand="observer"] .wl-logo img[data-v="observer"]{display:block}
+.wl-line{display:block;height:2px;border:0;margin:0;background:var(--wl-accent-line)}
