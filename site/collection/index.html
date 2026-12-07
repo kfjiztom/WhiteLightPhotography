@@ -5,17 +5,20 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="The White Light Photo Works collection. Fine art photographs, printed to order.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b0e12">
+<meta name="theme-color" content="#101113">
+<link rel="icon" href="../brand/favicon-convergence.svg" type="image/svg+xml" data-brand-icon>
+<link rel="alternate icon" href="../brand/favicon-convergence.ico" sizes="16x16 32x32 48x48" data-brand-icon>
+<link rel="apple-touch-icon" href="../brand/apple-touch-convergence.png" data-brand-icon>
+<link rel="preload" href="../brand/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../brand/brand.css">
+<script src="../brand/brand.js"></script>
 <title>Collection · White Light Photo Works</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gloock&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
 /* The shop side of the showroom. A filterable wall of every published photograph, and one
    print page per photograph where size, paper, frame and edition set the price. Everything
    shown here comes from the portal: publish a photograph there and it appears here. */
-:root{color-scheme:dark;--ink:#0b0e12;--wall:#161a20;--wall-hi:#262d37;--paper:#f3f1ec;--mist:#a9b0ba;--rule:#2c333d;--glow:#e7b27a;
-  --display:"Gloock","Iowan Old Style","Palatino Linotype",Georgia,serif;--body:"Hanken Grotesk","Helvetica Neue",Arial,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+:root{color-scheme:dark;--ink:var(--wl-darkroom);--wall:#18191c;--wall-hi:#2a2c30;--paper:var(--wl-paper);--mist:rgba(245,243,238,.76);--rule:#303236;--glow:var(--wl-white);
+  --display:var(--wl-display);--body:var(--wl-ui);--mono:var(--wl-ui)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ink);color:var(--paper);font-family:var(--body);font-size:16px;line-height:1.55}
 [hidden]{display:none!important}
@@ -23,17 +26,21 @@ img{display:block;max-width:100%;-webkit-user-drag:none;user-select:none;-webkit
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--glow);outline-offset:3px}
-.pad{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
-.mono{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+.pad{padding-left:max(clamp(20px,4vw,64px),env(safe-area-inset-left,0px),calc((100vw - 1360px)/2));padding-right:max(clamp(20px,4vw,64px),env(safe-area-inset-right,0px),calc((100vw - 1360px)/2))}
+.mono{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
 .glow{color:var(--glow)}
 .d{font-family:var(--display);font-weight:400;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:break-word;padding-bottom:.08em}
 .bar{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:calc(env(safe-area-inset-top,0px) + 14px);padding-bottom:14px;background:color-mix(in srgb,var(--ink) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
 .mark{font-family:var(--display);font-size:1.1rem;text-decoration:none;white-space:nowrap}
 .bar nav{display:flex;gap:20px;align-items:center;font-size:.9rem}
 .bar nav a{text-decoration:none;opacity:.82}.bar nav a:hover,.bar nav a[aria-current]{opacity:1}
-.bar nav a[aria-current]{color:var(--glow)}
+.bar nav a[aria-current]{color:var(--glow);text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
+.bar .wl-logo{margin-left:-5px}.bar nav{font-weight:500}
+.d,.work .cap strong,.total b{font-weight:500}
+footer .wl-logo{margin:0 0 14px -5px}
+@media (max-width:400px){.bar .wl-logo{--wl-logo-w:150px}.bar nav{gap:12px;font-size:.84rem}}
 @media (max-width:560px){.bar nav a.opt{display:none}}
-main{max-width:1500px;margin:0 auto;padding-bottom:90px}
+main{padding-bottom:90px}
 .intro{display:grid;gap:14px;padding-top:clamp(36px,7vh,80px);padding-bottom:clamp(20px,4vh,40px)}
 .intro h1{font-size:clamp(2.2rem,6vw,4.4rem);max-width:16ch}
 .intro p{margin:0;color:var(--mist);max-width:58ch}
@@ -52,7 +59,7 @@ main{max-width:1500px;margin:0 auto;padding-bottom:90px}
 .work .cap strong{font-family:var(--display);font-weight:400;font-size:1.25rem;line-height:1.2}
 .work .cap span{color:var(--mist);white-space:nowrap;font-size:.92rem}
 .work small{color:var(--mist);display:block;margin-top:2px}
-.veil{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:rgba(11,14,18,.55);backdrop-filter:blur(28px);color:var(--paper);font-size:.9rem}
+.veil{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:16px;background:rgba(16,17,19,.55);backdrop-filter:blur(28px);color:var(--paper);font-size:.9rem}
 .empty{color:var(--mist);padding:60px 0;text-align:center;max-width:46ch;margin:0 auto}
 /* one print */
 .print{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,.9fr);gap:clamp(24px,4vw,64px);align-items:start;padding-top:clamp(20px,4vh,44px)}
@@ -75,7 +82,7 @@ main{max-width:1500px;margin:0 auto;padding-bottom:90px}
 .total{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;justify-content:space-between;border-top:1px solid var(--rule);padding-top:20px}
 .total b{font-family:var(--display);font-weight:400;font-size:2.4rem;line-height:1;font-variant-numeric:tabular-nums}
 .total small{color:var(--mist)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--glow);color:#1a1206;border:0;border-radius:999px;padding:14px 26px;font-weight:600;line-height:1.2;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--glow);color:#101113;border:0;border-radius:999px;padding:14px 26px;font-weight:600;line-height:1.2;text-decoration:none}
 .btn:disabled{opacity:.55;cursor:default}
 .fine{color:var(--mist);font-size:.86rem;margin:0}
 .fine li{margin-bottom:4px}
@@ -87,7 +94,7 @@ footer p{margin:0;max-width:80ch}
 </head>
 <body>
 <header class="bar pad">
-  <a class="mark" href="../">White Light <span class="glow">Photo Works</span></a>
+  <a class="mark wl-logo" href="../" aria-label="White Light Photo Works, showroom"><img data-v="convergence" src="../brand/convergence-horizontal-dark.svg" alt="" width="176" height="42"><img data-v="observer" src="../brand/observer-horizontal-dark.svg" alt="" width="176" height="42"></a>
   <nav aria-label="Site">
     <a class="opt" href="../">Showroom</a>
     <a href="./" aria-current="page">Collection</a>
@@ -96,6 +103,8 @@ footer p{margin:0;max-width:80ch}
 </header>
 <main class="pad" id="app"><p class="empty">Loading the collection&hellip;</p></main>
 <footer class="pad">
+  <span class="wl-line" aria-hidden="true" style="margin-bottom:20px"></span>
+  <a class="wl-logo" href="../" aria-label="White Light Photo Works, showroom"><img data-v="convergence" src="../brand/convergence-horizontal-white.svg" alt="" width="180" height="43"><img data-v="observer" src="../brand/observer-horizontal-white.svg" alt="" width="180" height="43"></a>
   <p>&copy; White Light Photo Works. All rights reserved. Every photograph is the copyright of its artist.</p>
   <p>Images on this site carry a visible mark and may not be copied, downloaded or reproduced. Each print is sold with a written licence that sets out how it may be used.</p>
 </footer>
@@ -140,7 +149,7 @@ footer p{margin:0;max-width:80ch}
       h('div', {class: 'intro'}, h('span', {class: 'mono glow'}, 'The collection'), h('h1', {class: 'd'}, 'Every print, ready for your wall.'),
         h('p', null, 'Original photographs, printed to order in archival materials. Choose a size, a paper and a frame. Selected works are also offered as signed, numbered editions.'), notice()),
       list.length > 1 ? h('div', {class: 'filters', role: 'group', 'aria-label': 'Sections'}, [{slug: 'all', name: 'All'}].concat(list).map(function(s){
-        return h('button', {class: 'chip', type: 'button', 'aria-pressed': String(section === s.slug), onclick: function(){ section = s.slug; wall(); }}, s.name); })) : null,
+        return h('button', {class: 'chip', type: 'button', 'aria-pressed': String(section === s.slug), onclick: function(){ section = s.slug; wall(); }}, s.name); })) : '',
       !data.photos.length ? h('p', {class: 'empty'}, 'The collection is being hung. Please come back soon.') :
       h('div', {class: 'wall'}, shown.map(function(p){
         var i = img(p), f = from(p), ed = (p.editions || [])[0];

@@ -66,3 +66,17 @@ node --experimental-strip-types tests/functions.test.ts
 - **Collection** (`site/collection/`): every published photograph, with a print page where size, paper, frame and edition set the price. It reads from the database, so nothing needs redeploying.
 - Prices are placeholders until "These are our real prices" is ticked under Prices and options. Checkout stays closed while the `store_open` setting is false.
 - On a computer the portal adds search, sorting, bulk publish, CSV export, a grid view and a price preview. On a phone it shows the same records as cards with bottom tabs.
+
+## Brand kit (provisional, concept 1.0)
+
+Everything brand-related lives in `site/brand/`:
+
+- `brand.js` holds the one setting, `brandVariant: "convergence" | "observer"`. Change it to switch the whole site.
+  For review without changing it, add `?brand=observer` or `?brand=convergence` to any page address (lasts for that tab only).
+- `brand.css` holds the fonts, colour tokens and logo helpers. Each page maps the tokens onto its own variables.
+- Logos: `*-horizontal-dark.svg` are the supplied files. The white, black, symbol and favicon files were derived from
+  them by recolouring or cropping only. The `*-stacked-*` and `*-light` files are stand-ins generated from the same
+  vectors (the light ray colours are approximations of the creative direction PDF). Replace them when the final kit arrives.
+- Fonts are hosted locally (Cormorant Garamond, Manrope; SIL Open Font License, texts in `site/brand/fonts/`).
+
+Neither logo is approved. Keep this work off `main` until the client chooses one.
