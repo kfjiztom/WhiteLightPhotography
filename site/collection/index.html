@@ -26,7 +26,7 @@ img{display:block;max-width:100%;-webkit-user-drag:none;user-select:none;-webkit
 button{font:inherit;color:inherit;cursor:pointer}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--glow);outline-offset:3px}
-.pad{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.pad{padding-left:max(clamp(20px,4vw,64px),env(safe-area-inset-left,0px),calc((100vw - 1360px)/2));padding-right:max(clamp(20px,4vw,64px),env(safe-area-inset-right,0px),calc((100vw - 1360px)/2))}
 .mono{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
 .glow{color:var(--glow)}
 .d{font-family:var(--display);font-weight:400;line-height:1.08;margin:0;text-wrap:balance;overflow-wrap:break-word;padding-bottom:.08em}
@@ -40,7 +40,7 @@ a{color:inherit}
 footer .wl-logo{margin:0 0 14px -5px}
 @media (max-width:400px){.bar .wl-logo{--wl-logo-w:150px}.bar nav{gap:12px;font-size:.84rem}}
 @media (max-width:560px){.bar nav a.opt{display:none}}
-main{max-width:1500px;margin:0 auto;padding-bottom:90px}
+main{padding-bottom:90px}
 .intro{display:grid;gap:14px;padding-top:clamp(36px,7vh,80px);padding-bottom:clamp(20px,4vh,40px)}
 .intro h1{font-size:clamp(2.2rem,6vw,4.4rem);max-width:16ch}
 .intro p{margin:0;color:var(--mist);max-width:58ch}

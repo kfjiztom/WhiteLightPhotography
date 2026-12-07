@@ -50,7 +50,7 @@ body:not([data-v="home"]) .end{min-height:64vh}
   --display:var(--wl-display);
   --body:var(--wl-ui);
   --mono:var(--wl-ui);
-  --gl:max(20px,env(safe-area-inset-left,0px)); --gr:max(20px,env(safe-area-inset-right,0px));
+  --gl:max(clamp(20px,4vw,64px),env(safe-area-inset-left,0px),calc((100vw - 1360px)/2)); --gr:max(clamp(20px,4vw,64px),env(safe-area-inset-right,0px),calc((100vw - 1360px)/2));
   --out:cubic-bezier(.16,.8,.2,1);
 }
 *{box-sizing:border-box}
@@ -59,7 +59,7 @@ img{display:block;-webkit-user-drag:none;user-select:none;-webkit-user-select:no
 button{font:inherit;color:inherit}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--glow);outline-offset:3px}
-.pad{padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.pad{padding-left:var(--gl);padding-right:var(--gr)}
 .mono{font-family:var(--mono);font-weight:500;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
 .glow{color:var(--glow)}
 /* display headings: generous line box so descenders and wide serifs are never clipped */
@@ -362,6 +362,18 @@ a{color:inherit}
   .bar nav a{padding:13px 0;font-size:.95rem;opacity:1;border-bottom:1px solid var(--rule)}.bar nav a:last-child{border-bottom:0}
 }
 @media (max-width:360px){.bar .wl-logo{--wl-logo-w:150px}.bar .tag{display:none}}
+
+/* desktop: centred column, and the heading blocks use the full width */
+.say-g{display:grid;gap:clamp(28px,5vw,80px);align-items:center}
+.say-f{margin:0}.say-f img{width:100%;height:auto;max-height:76vh;object-fit:cover;border-radius:4px}.say-f figcaption{margin-top:10px;font-size:.6rem;color:var(--mist)}
+@media (min-width:900px){
+  .say-g{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+  .head{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:clamp(32px,6vw,96px);align-items:end}
+  .head>.mono{grid-column:1/-1}
+  .head>h2:last-child{grid-column:1/-1}
+  .head p{justify-self:end;padding-bottom:.5em}
+  .tiles .head{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 </head>
 <body>
@@ -417,9 +429,12 @@ a{color:inherit}
 </section>
 
 <section class="say sec" id="about">
-  <div class="pad">
+  <div class="pad say-g">
+    <div>
     <span class="mono glow">One light. Infinite perspectives.</span>
     <p id="say">Every print starts as a few minutes of light that will not come back. It is found once, framed once, and printed to hang on a wall for a lifetime.</p>
+    </div>
+    <figure class="say-f" data-rv><img src="img/stack.webp" alt="A lichen-covered rock stack on a pebble shore with a bird on top" loading="lazy"><figcaption class="mono">Sentinel &middot; &copy; White Light Photo Works</figcaption></figure>
   </div>
 </section>
 

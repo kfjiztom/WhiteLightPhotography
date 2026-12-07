@@ -75,7 +75,8 @@ Everything brand-related lives in `site/brand/`:
   For review without changing it, add `?brand=observer` or `?brand=convergence` to any page address (lasts for that tab only).
 - `brand.css` holds the fonts, colour tokens and logo helpers. Each page maps the tokens onto its own variables.
 - Logos: `*-horizontal-dark.svg` are the supplied files. The white, black, symbol and favicon files were derived from
-  them by recolouring or cropping only. Stacked lockups and full-colour light-surface lockups have not been supplied yet.
+  them by recolouring or cropping only. The `*-stacked-*` and `*-light` files are stand-ins generated from the same
+  vectors (the light ray colours are approximations of the creative direction PDF). Replace them when the final kit arrives.
 - Fonts are hosted locally (Cormorant Garamond, Manrope; SIL Open Font License, texts in `site/brand/fonts/`).
 
 Neither logo is approved. Keep this work off `main` until the client chooses one.
