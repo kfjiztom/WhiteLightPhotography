@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="The White Light Photo Works collection. Fine art photographs by Luis Lozada, printed to order.">
+<meta name="description" content="The White Light Photo Works collection. Fine art photographs, printed to order.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0b0e12">
 <title>Collection · White Light Photo Works</title>
@@ -138,7 +138,7 @@ footer p{margin:0;max-width:80ch}
     var shown = data.photos.filter(function(p){ return section === 'all' || secs(p).some(function(s){ return s.slug === section; }); });
     app.replaceChildren(
       h('div', {class: 'intro'}, h('span', {class: 'mono glow'}, 'The collection'), h('h1', {class: 'd'}, 'Every print, ready for your wall.'),
-        h('p', null, 'Photographs by Luis Lozada, printed to order in archival materials. Choose a size, a paper and a frame. Selected works are also offered as signed, numbered editions.'), notice()),
+        h('p', null, 'Original photographs, printed to order in archival materials. Choose a size, a paper and a frame. Selected works are also offered as signed, numbered editions.'), notice()),
       list.length > 1 ? h('div', {class: 'filters', role: 'group', 'aria-label': 'Sections'}, [{slug: 'all', name: 'All'}].concat(list).map(function(s){
         return h('button', {class: 'chip', type: 'button', 'aria-pressed': String(section === s.slug), onclick: function(){ section = s.slug; wall(); }}, s.name); })) : null,
       !data.photos.length ? h('p', {class: 'empty'}, 'The collection is being hung. Please come back soon.') :

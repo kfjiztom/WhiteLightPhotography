@@ -30,8 +30,8 @@ Then open http://localhost:8000. The portal is at http://localhost:8000/portal/.
 
 ## About the images
 
-- `img/penguins.webp` and `img/island.webp` are original photographs by Luis Lozada. They are reduced-size preview copies carrying a faint copyright mark. Full-resolution originals must never be committed to this repository, because it is public.
-- Every other image is a computer-generated placeholder, marked "AI generated" in the file and labelled on the page. They are to be replaced by the artist's work.
+- Every file in `img/` is an original photograph by the artist. They are reduced-size preview copies carrying a faint copyright mark. Full-resolution originals must never be committed to this repository, because it is public.
+- The artist trades under the studio name. Keep the artist's legal name out of the site and out of this repository.
 
 Titles, places, edition counts and prices on the page are examples. Checkout is not connected.
 

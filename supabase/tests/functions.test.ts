@@ -15,7 +15,7 @@ ok(!evil.html.includes("<script>alert") && !evil.html.includes('href="javascript
 let threw = false; try { renderEmail("nope", SAMPLE_EMAIL_DATA); } catch { threw = true; } ok(threw, "unknown template is rejected");
 
 let body = "SIGNED LIMITED EDITION PURCHASE AND USE LICENCE\nLicence number {{licence_number}}\n\n1. Parties\nGranted to {{buyer_name}} for \"{{artwork_title}}\" by {{artist_name}}, edition {{edition_number}} of {{edition_size}}, {{size}}.\n\n" + "2. Terms\n" + "You may display the print in a private home. ".repeat(60);
-const f: Record<string,string> = { licence_number: "WLL-5001", date: "December 4, 2026", order_number: "WL-1001", artist_name: "Luis Lozada", buyer_name: "Sample Buyer “quoted” ☃", artwork_title: "Colony Under the Ice", edition_number: "12", edition_size: "200", size: "24 × 36 in", material: "Fine art matte", frame: "Unframed", quantity: "1" };
+const f: Record<string,string> = { licence_number: "WLL-5001", date: "December 4, 2026", order_number: "WL-1001", artist_name: "White Light Photo Works", buyer_name: "Sample Buyer “quoted” ☃", artwork_title: "Colony Under the Ice", edition_number: "12", edition_size: "200", size: "24 × 36 in", material: "Fine art matte", frame: "Unframed", quantity: "1" };
 for (const [k, v] of Object.entries(f)) body = body.replaceAll(`{{${k}}}`, v);
 const pdf = await renderLicencePdf({ title: "Signed Limited Edition Purchase and Use Licence", body, licenceNumber: "WLL-5001", signedBy: "White Light Photo Works", issuedOn: "December 4, 2026" });
 ok(pdf.length > 1000 && Buffer.from(pdf.slice(0, 5)).toString() === "%PDF-", `licence PDF rendered, ${pdf.length} bytes`);

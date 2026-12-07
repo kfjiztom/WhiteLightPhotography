@@ -452,7 +452,67 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;overflow-wrap:any
   function fromPrice(p){ var a = (p.photograph_prices || []).filter(function(x){ return x.active; }).map(function(x){ return x.base_price_cents; }); return a.length ? Math.min.apply(null, a) : null; }
   var PHOTO_SELECT = 'id,slug,title,story,location,taken_on,is_bw,is_mature,status,artist_id,created_at,published_at,image_assets(id,kind,path,width,height),photograph_sections(section_id),photograph_prices(size_id,base_price_cents,active),editions(id,edition_size,signed_multiplier,status)';
 
-  // Shrinks the photo for the web and adds the faint copyright mark, in the browser.
+  // ---------- web copies: hidden ownership mark, small corner credit, copyright in the file ----------
+  // The hidden mark is the same one tools/wlmark.py checks for: a keyed pattern of brightness changes
+  // too small to see, stronger where the picture is busy. The key lives in the private settings table.
+  var MARK_CELL = 24, MARK_AMP = 1.5;
+  function markSeq(key, n){
+    var bytes = new TextEncoder().encode(key), hsh = 2166136261, out = new Float32Array(n), a, t, i;
+    for (i = 0; i < bytes.length; i++) hsh = Math.imul(hsh ^ bytes[i], 16777619) >>> 0;
+    a = hsh;
+    for (i = 0; i < n; i++) {
+      a = (a + 0x6D2B79F5) >>> 0;
+      t = Math.imul(a ^ (a >>> 15), a | 1) >>> 0;
+      t = (t ^ ((t + (Math.imul(t ^ (t >>> 7), t | 61) >>> 0)) >>> 0)) >>> 0;
+      out[i] = ((t ^ (t >>> 14)) >>> 0) & 1 ? 1 : -1;
+    }
+    return out;
+  }
+  function hiddenMark(ctx, w, ht, key){
+    var img = ctx.getImageData(0, 0, w, ht), d = img.data, C = MARK_CELL, gw = Math.ceil(w / C), gh = Math.ceil(ht / C);
+    var seq = markSeq(key, gw * gh), sum = new Float64Array(gw * gh), sq = new Float64Array(gw * gh), busy = new Float32Array(gw * gh), x, y, g, i, v;
+    for (y = 0; y < gh * C; y++) for (x = 0; x < gw * C; x++) {          // edges repeat, as in the checker
+      i = (Math.min(y, ht - 1) * w + Math.min(x, w - 1)) * 4; v = (d[i] + d[i + 1] + d[i + 2]) / 3;
+      g = Math.floor(y / C) * gw + Math.floor(x / C); sum[g] += v; sq[g] += v * v;
+    }
+    for (g = 0; g < gw * gh; g++) { var mean = sum[g] / (C * C); busy[g] = Math.min(31.875, Math.sqrt(Math.max(0, sq[g] / (C * C) - mean * mean))); }
+    function at(grid, fx, fy){          // bilinear, sampled at cell centres
+      var x0 = Math.floor(fx), y0 = Math.floor(fy), tx = fx - x0, ty = fy - y0;
+      var xa = Math.max(0, Math.min(gw - 1, x0)), xb = Math.max(0, Math.min(gw - 1, x0 + 1)), ya = Math.max(0, Math.min(gh - 1, y0)), yb = Math.max(0, Math.min(gh - 1, y0 + 1));
+      return (grid[ya * gw + xa] * (1 - tx) + grid[ya * gw + xb] * tx) * (1 - ty) + (grid[yb * gw + xa] * (1 - tx) + grid[yb * gw + xb] * tx) * ty;
+    }
+    for (y = 0; y < ht; y++) for (x = 0; x < w; x++) {
+      var fx = (x + 0.5) / C - 0.5, fy = (y + 0.5) / C - 0.5;
+      var p = at(seq, fx, fy) * MARK_AMP * (1 + Math.max(0, Math.min(3, at(busy, fx, fy) / 5)));
+      i = (y * w + x) * 4;
+      if ((d[i] + d[i + 1] + d[i + 2]) / 3 > 250) p = -Math.abs(p);
+      d[i] = d[i] + p; d[i + 1] = d[i + 1] + p; d[i + 2] = d[i + 2] + p;          // the array clamps and rounds
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  var RIGHTS = '© White Light Photo Works. All rights reserved. No reproduction without written permission.';
+  // Writes the copyright notice into a WebP file as standard XMP, which photo software and search engines read.
+  async function withCopyright(blob, w, ht){
+    var src = new Uint8Array(await blob.arrayBuffer()), txt = function(o){ return String.fromCharCode(src[o], src[o + 1], src[o + 2], src[o + 3]); };
+    if (src.length < 20 || txt(0) !== 'RIFF' || txt(8) !== 'WEBP') return blob;
+    var owner = 'White Light Photo Works';
+    var xmp = new TextEncoder().encode('<?xpacket begin="﻿" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">' +
+      '<rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" xmpRights:Marked="True" photoshop:Credit="' + owner + '">' +
+      '<dc:creator><rdf:Seq><rdf:li>' + owner + '</rdf:li></rdf:Seq></dc:creator><dc:rights><rdf:Alt><rdf:li xml:lang="x-default">' + RIGHTS + '</rdf:li></rdf:Alt></dc:rights></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>');
+    var body = src.subarray(12), head = null;
+    if (txt(12) === 'VP8X') { body = body.slice(); body[8] |= 0x04; }
+    else if (txt(12) === 'VP8 ' || txt(12) === 'VP8L') {
+      head = new Uint8Array(18); head.set([86, 80, 56, 88, 10, 0, 0, 0, 0x04, 0, 0, 0], 0);          // "VP8X", 10 bytes, flag: has XMP
+      head.set([(w - 1) & 255, ((w - 1) >> 8) & 255, ((w - 1) >> 16) & 255, (ht - 1) & 255, ((ht - 1) >> 8) & 255, ((ht - 1) >> 16) & 255], 12);
+    } else return blob;
+    var chunk = new Uint8Array(8 + xmp.length + (xmp.length & 1)); chunk.set([88, 77, 80, 32], 0); new DataView(chunk.buffer).setUint32(4, xmp.length, true); chunk.set(xmp, 8);
+    var total = 4 + (head ? head.length : 0) + body.length + chunk.length, out = new Uint8Array(8 + total), o = 12;
+    out.set([82, 73, 70, 70], 0); new DataView(out.buffer).setUint32(4, total, true); out.set([87, 69, 66, 80], 8);
+    if (head) { out.set(head, o); o += head.length; }
+    out.set(body, o); out.set(chunk, o + body.length);
+    return new Blob([out], {type: 'image/webp'});
+  }
+  // Shrinks the photo for the web. Nothing is drawn across the picture: only a small credit in the corner.
   async function makePreview(file){
     var bmp;
     try { bmp = await createImageBitmap(file, {imageOrientation: 'from-image'}); }
@@ -460,28 +520,19 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;overflow-wrap:any
     var k = Math.min(1, 2000 / Math.max(bmp.width, bmp.height));
     var w = Math.round(bmp.width * k), ht = Math.round(bmp.height * k);
     var c = document.createElement('canvas'); c.width = w; c.height = ht;
-    var x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, ht);
-    var fs = Math.round(Math.min(w, ht) / 15), text = '© WHITE LIGHT PHOTO WORKS', m = Math.round(w * 0.035);
-    x.font = '700 ' + fs + 'px Helvetica, Arial, sans-serif'; x.textBaseline = 'top';
-    var step = x.measureText(text).width + fs * 2.2;
-    function run(tx, ty, angle){
-      x.save(); x.translate(tx, ty); x.rotate(angle);
-      for (var d = 0; d < ht + step; d += step) {
-        x.fillStyle = 'rgba(0,0,0,0.05)'; x.fillText(text, d + 2, 2);
-        x.fillStyle = 'rgba(255,255,255,0.08)'; x.fillText(text, d, 0);
-      }
-      x.restore();
-    }
-    run(m, ht, -Math.PI / 2); run(w - m, 0, Math.PI / 2);
-    var fs2 = Math.max(11, Math.round(Math.max(w, ht) / 95)), tag = '© White Light Photo Works';
-    x.font = fs2 + 'px Helvetica, Arial, sans-serif';
-    var tw = x.measureText(tag).width, pad = fs2 * 0.55, bx = w - fs2 * 0.9 - tw - pad * 2, by = ht - fs2 * 0.9 - fs2 - pad * 2;
-    x.fillStyle = 'rgba(11,14,18,0.75)'; x.fillRect(bx, by, tw + pad * 2, fs2 + pad * 2);
-    x.fillStyle = 'rgba(255,255,255,0.92)'; x.fillText(tag, bx + pad, by + pad * 0.8);
-    var blob = await new Promise(function(res){ c.toBlob(res, 'image/webp', 0.86); });
+    var x = c.getContext('2d', {willReadFrequently: true}); x.imageSmoothingQuality = 'high'; x.drawImage(bmp, 0, 0, w, ht);
+    var key = ref && ref.settings && ref.settings.mark_key;
+    if (typeof key === 'string' && key) hiddenMark(x, w, ht, key);
+    var fs2 = Math.max(11, Math.round(Math.max(w, ht) / 110)), tag = '© White Light Photo Works';
+    x.font = fs2 + 'px Helvetica, Arial, sans-serif'; x.textBaseline = 'top';
+    var tw = x.measureText(tag).width, pad = fs2 * 0.5, bx = w - fs2 * 0.8 - tw - pad * 2, by = ht - fs2 * 0.8 - fs2 - pad * 2;
+    x.fillStyle = 'rgba(11,14,18,0.6)'; x.fillRect(bx, by, tw + pad * 2, fs2 + pad * 2);
+    x.fillStyle = 'rgba(255,255,255,0.9)'; x.fillText(tag, bx + pad, by + pad * 0.8);
+    var blob = await new Promise(function(res){ c.toBlob(res, 'image/webp', 0.88); });
     var ext = 'webp';
-    if (!blob || blob.type !== 'image/webp') { blob = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.88); }); ext = 'jpg'; }
+    if (!blob || blob.type !== 'image/webp') { blob = await new Promise(function(res){ c.toBlob(res, 'image/jpeg', 0.9); }); ext = 'jpg'; }
     if (!blob) throw new Error('The image could not be prepared. Please try a different file.');
+    if (ext === 'webp') blob = await withCopyright(blob, w, ht);
     return {blob: blob, width: w, height: ht, ext: ext};
   }
 
@@ -491,7 +542,7 @@ dl.kv dt{color:var(--muted)}dl.kv dd{margin:0;text-align:right;overflow-wrap:any
     var asset = p && previewOf(p), edition = p && (p.editions || [])[0];
     var prepared = null, out = h('div'), live = p && p.status === 'published';
     var img = h('img', {alt: 'Preview', hidden: !asset, src: asset ? previewUrl(asset.path) : null});
-    var prompt = h('div', {hidden: !!asset}, h('p', {style: 'font-weight:600;color:var(--text)'}, 'Choose a photograph'), h('small', null, 'JPEG, PNG or WebP. It is resized for the web and given a faint copyright mark.'));
+    var prompt = h('div', {hidden: !!asset}, h('p', {style: 'font-weight:600;color:var(--text)'}, 'Choose a photograph'), h('small', null, 'JPEG, PNG or WebP. It is resized for the web. A small credit goes in the corner and the copyright is stored inside the file.'));
     var file = h('input', {type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true, onchange: async function(){
       if (!file.files[0]) return;
       out.replaceChildren(h('p', {class: 'msg'}, 'Preparing the image…'));

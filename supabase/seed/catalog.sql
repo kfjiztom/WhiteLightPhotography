@@ -25,7 +25,7 @@ insert into frame_options (slug, name) values
   ('black', 'Black'), ('white', 'White'), ('natural-wood', 'Natural wood'), ('float', 'Float frame')
 on conflict (slug) do nothing;
 
-insert into artists (display_name, slug, bio) values ('Luis Lozada', 'luis-lozada', 'White Light Photo Works, Papillion, Nebraska.')
+insert into artists (display_name, slug, bio) values ('White Light Photo Works', 'white-light', 'The house collection.')
 on conflict (slug) do nothing;
 
 insert into studios (name, city, region, is_default)
